@@ -1210,7 +1210,7 @@ export default function CheckoutCard({
               buttonType: {
                 applePay: "check-out",
               },
-              layout: { maxColumns: 1, maxRows: 2, overflow: "never" },
+              layout: { maxColumns: 1, maxRows: 2, overflow: "auto" },
               paymentMethods: { applePay: "auto", googlePay: "never" },
             }}
             onReady={({ availablePaymentMethods }) =>

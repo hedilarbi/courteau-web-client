@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React from "react";
+import PaymentSuccessTick from "@/components/PaymentSuccessTick";
 
 export const metadata = {
   robots: {
@@ -10,48 +11,38 @@ export const metadata = {
 
 const SuccessPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-100 to-blue-100 md:mt-28 mt-20">
-      <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-        <div className="flex justify-center mb-4">
-          <svg
-            className="w-16 h-16 text-green-500"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            viewBox="0 0 24 24"
-          >
-            <circle
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="white"
-            />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M9 12l2 2l4-4"
-            />
-          </svg>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-slate-100 md:mt-28 mt-20 px-4">
+      <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center success-card-in">
+        <div className="mb-5">
+          <PaymentSuccessTick label="Paiement réussi" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">
+        <span className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 mb-3">
+          Paiement réussi
+        </span>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">
           Commande passée avec succès !
         </h1>
-        <p className="text-gray-600 mb-6">
+        <p className="text-gray-600 mb-6 text-sm leading-relaxed">
           Merci pour votre commande.
           <br />
           Elle est en attente de confirmation.
           <br />
           Vous recevrez un courriel dès qu&apos;elle sera validée.
         </p>
-        <Link
-          href="/"
-          className="inline-block px-6 py-2 bg-pr text-black rounded-lg shadow  transition"
-        >
-          Retour à l&apos;accueil
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/"
+            className="inline-block px-6 py-2.5 bg-pr text-black font-semibold rounded-lg shadow transition hover:brightness-95"
+          >
+            Retour à l&apos;accueil
+          </Link>
+          <Link
+            href="/profil/mes-commandes"
+            className="inline-block px-6 py-2.5 border border-gray-300 text-gray-800 font-semibold rounded-lg transition hover:bg-gray-50"
+          >
+            Voir mes commandes
+          </Link>
+        </div>
       </div>
     </div>
   );

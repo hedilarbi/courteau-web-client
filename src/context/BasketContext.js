@@ -17,10 +17,37 @@ const initialState = {
   rewards: [],
   size: 0,
   subtotal: 0,
+  suggestionsCompleted: false,
+  missingGiftWarningDismissedOfferId: null,
+  autoGiftAnnouncedOfferId: null,
+  autoGiftOptedOutOfferId: null,
 };
 
 // small helper to keep money stable (optional)
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+function resolveRemovedGiftFlags(state, removed, isAutoRevert) {
+  if (!removed?.isSmartOfferFreeItem || !removed?.smartOfferGiftOfferId) {
+    return {
+      missingGiftWarningDismissedOfferId: state.missingGiftWarningDismissedOfferId,
+      autoGiftAnnouncedOfferId: state.autoGiftAnnouncedOfferId,
+      autoGiftOptedOutOfferId: state.autoGiftOptedOutOfferId,
+    };
+  }
+  const offerId = String(removed.smartOfferGiftOfferId);
+  if (isAutoRevert === true) {
+    return {
+      missingGiftWarningDismissedOfferId: state.missingGiftWarningDismissedOfferId,
+      autoGiftAnnouncedOfferId: null,
+      autoGiftOptedOutOfferId: state.autoGiftOptedOutOfferId,
+    };
+  }
+  return {
+    missingGiftWarningDismissedOfferId: offerId,
+    autoGiftAnnouncedOfferId: state.autoGiftAnnouncedOfferId,
+    autoGiftOptedOutOfferId: offerId,
+  };
+}
 
 // ---------- Reducer ----------
 function basketReducer(state, action) {
@@ -39,30 +66,61 @@ function basketReducer(state, action) {
     case "deleteFromBasket": {
       const idx = state.items.findIndex((it) => it.id === action.payload.id);
       if (idx < 0) return state;
-      const itemPrice = state.items[idx]?.price || 0;
+      const removed = state.items[idx];
+      const itemPrice = removed?.price || 0;
       const items = [...state.items];
       items.splice(idx, 1);
+      const nextSize = Math.max(0, state.size - 1);
+      const giftFlags = resolveRemovedGiftFlags(
+        state,
+        removed,
+        action.payload?.isAutoRevert === true,
+      );
       return {
         ...state,
         items,
-        size: Math.max(0, state.size - 1),
+        size: nextSize,
         subtotal: round2(Math.max(0, state.subtotal - itemPrice)),
+        suggestionsCompleted: nextSize === 0 ? false : state.suggestionsCompleted,
+        missingGiftWarningDismissedOfferId:
+          nextSize === 0 ? null : giftFlags.missingGiftWarningDismissedOfferId,
+        autoGiftAnnouncedOfferId:
+          nextSize === 0 ? null : giftFlags.autoGiftAnnouncedOfferId,
+        autoGiftOptedOutOfferId:
+          nextSize === 0 ? null : giftFlags.autoGiftOptedOutOfferId,
       };
     }
 
     // remove by unique uid
     case "removeFromBasket": {
-      const idx = state.items.findIndex((it) => it.uid === action.payload);
+      const targetUid =
+        typeof action.payload === "object"
+          ? action.payload?.uid
+          : action.payload;
+      const isAutoRevert =
+        typeof action.payload === "object" &&
+        action.payload?.isAutoRevert === true;
+      const idx = state.items.findIndex((it) => it.uid === targetUid);
 
       if (idx < 0) return state;
-      const itemPrice = state.items[idx]?.price || 0;
+      const removed = state.items[idx];
+      const itemPrice = removed?.price || 0;
       const items = [...state.items];
       items.splice(idx, 1);
+      const nextSize = Math.max(0, state.size - 1);
+      const giftFlags = resolveRemovedGiftFlags(state, removed, isAutoRevert);
       return {
         ...state,
         items,
-        size: Math.max(0, state.size - 1),
+        size: nextSize,
         subtotal: round2(Math.max(0, state.subtotal - itemPrice)),
+        suggestionsCompleted: nextSize === 0 ? false : state.suggestionsCompleted,
+        missingGiftWarningDismissedOfferId:
+          nextSize === 0 ? null : giftFlags.missingGiftWarningDismissedOfferId,
+        autoGiftAnnouncedOfferId:
+          nextSize === 0 ? null : giftFlags.autoGiftAnnouncedOfferId,
+        autoGiftOptedOutOfferId:
+          nextSize === 0 ? null : giftFlags.autoGiftOptedOutOfferId,
       };
     }
 
@@ -82,11 +140,19 @@ function basketReducer(state, action) {
       const itemPrice = state.offers[idx]?.price || 0;
       const offers = [...state.offers];
       offers.splice(idx, 1);
+      const nextSize = Math.max(0, state.size - 1);
       return {
         ...state,
         offers,
-        size: Math.max(0, state.size - 1),
+        size: nextSize,
         subtotal: round2(Math.max(0, state.subtotal - itemPrice)),
+        suggestionsCompleted: nextSize === 0 ? false : state.suggestionsCompleted,
+        missingGiftWarningDismissedOfferId:
+          nextSize === 0 ? null : state.missingGiftWarningDismissedOfferId,
+        autoGiftAnnouncedOfferId:
+          nextSize === 0 ? null : state.autoGiftAnnouncedOfferId,
+        autoGiftOptedOutOfferId:
+          nextSize === 0 ? null : state.autoGiftOptedOutOfferId,
       };
     }
 
@@ -116,11 +182,19 @@ function basketReducer(state, action) {
       const extraPrice = Number(state.rewards[idx]?.extraPrice) || 0;
       const rewards = [...state.rewards];
       rewards.splice(idx, 1);
+      const nextSize = Math.max(0, state.size - 1);
       return {
         ...state,
         rewards,
-        size: Math.max(0, state.size - 1),
+        size: nextSize,
         subtotal: round2(Math.max(0, state.subtotal - extraPrice)),
+        suggestionsCompleted: nextSize === 0 ? false : state.suggestionsCompleted,
+        missingGiftWarningDismissedOfferId:
+          nextSize === 0 ? null : state.missingGiftWarningDismissedOfferId,
+        autoGiftAnnouncedOfferId:
+          nextSize === 0 ? null : state.autoGiftAnnouncedOfferId,
+        autoGiftOptedOutOfferId:
+          nextSize === 0 ? null : state.autoGiftOptedOutOfferId,
       };
     }
 
@@ -146,6 +220,7 @@ function basketReducer(state, action) {
           old.smartOfferFreeItemExtraPrice,
         category: action.payload.category ?? old.category,
         categoryName: action.payload.categoryName ?? old.categoryName,
+        categorySlug: action.payload.categorySlug ?? old.categorySlug,
         promoLocked: action.payload.promoLocked ?? old.promoLocked,
         isSubscriptionFreeItem:
           action.payload.isSubscriptionFreeItem ?? old.isSubscriptionFreeItem,
@@ -209,6 +284,23 @@ function basketReducer(state, action) {
       items[idx] = { ...old, price: giftPrice, isSmartOfferFreeItem: true, wasSmartOfferGift: false };
       return { ...state, items, subtotal: round2(state.subtotal - (old.price || 0) + giftPrice) };
     }
+
+    case "markCartSuggestionsCompleted":
+      return { ...state, suggestionsCompleted: true };
+
+    case "dismissMissingGiftWarningForOffer":
+      return {
+        ...state,
+        missingGiftWarningDismissedOfferId: action.payload
+          ? String(action.payload)
+          : null,
+      };
+
+    case "markAutoGiftAnnouncedForOffer":
+      return {
+        ...state,
+        autoGiftAnnouncedOfferId: action.payload ? String(action.payload) : null,
+      };
 
     case "clearBasket":
       return { ...initialState };
@@ -330,6 +422,20 @@ export function BasketProvider({ children }) {
     (uid) => dispatch({ type: "restoreSmartOfferGift", payload: uid }),
     []
   );
+  const markCartSuggestionsCompleted = useCallback(
+    () => dispatch({ type: "markCartSuggestionsCompleted" }),
+    []
+  );
+  const dismissMissingGiftWarningForOffer = useCallback(
+    (offerId) =>
+      dispatch({ type: "dismissMissingGiftWarningForOffer", payload: offerId }),
+    []
+  );
+  const markAutoGiftAnnouncedForOffer = useCallback(
+    (offerId) =>
+      dispatch({ type: "markAutoGiftAnnouncedForOffer", payload: offerId }),
+    []
+  );
 
   const value = useMemo(
     () => ({
@@ -347,6 +453,9 @@ export function BasketProvider({ children }) {
       clearBasket,
       convertSmartOfferGiftToPaid,
       restoreSmartOfferGift,
+      markCartSuggestionsCompleted,
+      dismissMissingGiftWarningForOffer,
+      markAutoGiftAnnouncedForOffer,
     }),
     [
       state,
@@ -362,6 +471,9 @@ export function BasketProvider({ children }) {
       clearBasket,
       convertSmartOfferGiftToPaid,
       restoreSmartOfferGift,
+      markCartSuggestionsCompleted,
+      dismissMissingGiftWarningForOffer,
+      markAutoGiftAnnouncedForOffer,
     ]
   );
 
@@ -417,4 +529,16 @@ export function useSelectBasketOffersWithID(itemId) {
     () => offers.filter((it) => it.id === itemId),
     [offers, itemId]
   );
+}
+export function useSelectCartSuggestionsCompleted() {
+  return Boolean(useBasket().state.suggestionsCompleted);
+}
+export function useSelectMissingGiftWarningDismissedOfferId() {
+  return useBasket().state.missingGiftWarningDismissedOfferId || null;
+}
+export function useSelectAutoGiftAnnouncedOfferId() {
+  return useBasket().state.autoGiftAnnouncedOfferId || null;
+}
+export function useSelectAutoGiftOptedOutOfferId() {
+  return useBasket().state.autoGiftOptedOutOfferId || null;
 }

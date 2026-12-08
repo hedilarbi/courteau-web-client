@@ -4,17 +4,55 @@
   "restaurantDeliveryFee": 4.99,
   "catalog": {
     "menuItems": {
-      "pizza": { "category": "cat-pizzas", "promoLocked": false, "prices": { "Moyen": 14, "Grand": 18 } },
-      "poutine": { "category": "cat-poutines", "promoLocked": false, "prices": { "Moyen": 10 } },
-      "frites": { "category": "cat-accompagnements", "promoLocked": false, "prices": { "Moyen": 5 } },
-      "boisson": { "category": "cat-boissons", "promoLocked": true, "prices": { "Moyen": 2.5 } }
+      "pizza": {
+        "category": "cat-pizzas",
+        "promoLocked": false,
+        "prices": {
+          "Moyen": 14,
+          "Grand": 18
+        }
+      },
+      "poutine": {
+        "category": "cat-poutines",
+        "promoLocked": false,
+        "prices": {
+          "Moyen": 10
+        }
+      },
+      "frites": {
+        "category": "cat-accompagnements",
+        "promoLocked": false,
+        "prices": {
+          "Moyen": 5
+        }
+      },
+      "boisson": {
+        "category": "cat-boissons",
+        "promoLocked": true,
+        "prices": {
+          "Moyen": 2.5
+        }
+      }
     },
-    "toppings": { "bacon": 2.5, "fromage": 1.5 },
-    "offers": { "combo-famille": 30 }
+    "toppings": {
+      "bacon": 2.5,
+      "fromage": 1.5
+    },
+    "offers": {
+      "combo-famille": 30
+    }
   },
   "users": {
-    "regulier": { "firstOrderDiscountApplied": true, "subscriptionStatus": "", "referralBalance": 0 },
-    "nouveau": { "firstOrderDiscountApplied": false, "subscriptionStatus": "", "referralBalance": 0 },
+    "regulier": {
+      "firstOrderDiscountApplied": true,
+      "subscriptionStatus": "",
+      "referralBalance": 0
+    },
+    "nouveau": {
+      "firstOrderDiscountApplied": false,
+      "subscriptionStatus": "",
+      "referralBalance": 0
+    },
     "abonne": {
       "firstOrderDiscountApplied": true,
       "subscriptionStatus": "active",
@@ -27,46 +65,230 @@
       "subscriptionCurrentPeriodEnd": "2026-10-01T00:00:00.000Z",
       "referralBalance": 0
     },
-    "parrainagePartiel": { "firstOrderDiscountApplied": true, "subscriptionStatus": "", "referralBalance": 5 },
-    "parrainageTotal": { "firstOrderDiscountApplied": true, "subscriptionStatus": "", "referralBalance": 100 }
+    "parrainagePartiel": {
+      "firstOrderDiscountApplied": true,
+      "subscriptionStatus": "",
+      "referralBalance": 5
+    },
+    "parrainageTotal": {
+      "firstOrderDiscountApplied": true,
+      "subscriptionStatus": "",
+      "referralBalance": 100
+    },
+    "nouveauAbonne": {
+      "firstOrderDiscountApplied": false,
+      "subscriptionStatus": "active",
+      "subscriptionCurrentPeriodEnd": "2026-12-01T00:00:00.000Z",
+      "referralBalance": 0
+    }
   },
   "baskets": {
     "standard": {
       "items": [
-        { "menuItem": "pizza", "size": "Grand", "toppings": ["bacon"] },
-        { "menuItem": "poutine", "size": "Moyen", "toppings": [] }
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        }
       ]
     },
     "avecBoissonEtCombo": {
       "items": [
-        { "menuItem": "pizza", "size": "Grand", "toppings": ["bacon"] },
-        { "menuItem": "poutine", "size": "Moyen", "toppings": [] },
-        { "menuItem": "boisson", "size": "Moyen", "toppings": [] }
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        },
+        {
+          "menuItem": "boisson",
+          "size": "Moyen",
+          "toppings": []
+        }
       ],
-      "offers": [{ "offer": "combo-famille", "toppings": [] }]
+      "offers": [
+        {
+          "offer": "combo-famille",
+          "toppings": []
+        }
+      ]
     },
     "avecCadeau": {
       "items": [
-        { "menuItem": "pizza", "size": "Grand", "toppings": ["bacon"] },
-        { "menuItem": "poutine", "size": "Moyen", "toppings": [] },
-        { "menuItem": "frites", "size": "Moyen", "toppings": [], "isSmartOfferFreeItem": true }
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        },
+        {
+          "menuItem": "frites",
+          "size": "Moyen",
+          "toppings": [],
+          "isSmartOfferFreeItem": true
+        }
       ]
     },
     "avecCadeauGarni": {
       "items": [
-        { "menuItem": "pizza", "size": "Grand", "toppings": ["bacon"] },
-        { "menuItem": "poutine", "size": "Moyen", "toppings": [] },
-        { "menuItem": "frites", "size": "Moyen", "toppings": ["bacon"], "isSmartOfferFreeItem": true }
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        },
+        {
+          "menuItem": "frites",
+          "size": "Moyen",
+          "toppings": [
+            "bacon"
+          ],
+          "isSmartOfferFreeItem": true
+        }
       ]
     },
     "articleAbonnement": {
       "items": [
-        { "menuItem": "pizza", "size": "Moyen", "toppings": ["fromage"], "isSubscriptionFreeItem": true },
-        { "menuItem": "poutine", "size": "Moyen", "toppings": [] }
+        {
+          "menuItem": "pizza",
+          "size": "Moyen",
+          "toppings": [
+            "fromage"
+          ],
+          "isSubscriptionFreeItem": true
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        }
       ]
     },
     "petit": {
-      "items": [{ "menuItem": "poutine", "size": "Moyen", "toppings": [] }]
+      "items": [
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        }
+      ]
+    },
+    "anniversairePoutine": {
+      "items": [
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": [
+            "fromage"
+          ],
+          "isBirthdayFreeItem": true
+        },
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        }
+      ]
+    },
+    "anniversaireEtPoutinePayante": {
+      "items": [
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": [
+            "fromage"
+          ],
+          "isBirthdayFreeItem": true
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        }
+      ]
+    },
+    "uniquementComboEtBoisson": {
+      "items": [
+        {
+          "menuItem": "boisson",
+          "size": "Moyen",
+          "toppings": []
+        }
+      ],
+      "offers": [
+        {
+          "offer": "combo-famille",
+          "toppings": []
+        }
+      ]
+    },
+    "abonnementPizzaAvecBogoCadeau": {
+      "items": [
+        {
+          "menuItem": "pizza",
+          "size": "Moyen",
+          "toppings": [],
+          "isSubscriptionFreeItem": true
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        },
+        {
+          "menuItem": "frites",
+          "size": "Moyen",
+          "toppings": [],
+          "isSmartOfferFreeItem": true
+        }
+      ]
+    },
+    "avecRecompenseEtPizza": {
+      "items": [
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "reward": "rew-poutine",
+          "toppings": [
+            "bacon",
+            "bacon"
+          ]
+        }
+      ]
     }
   },
   "promoCodes": {
@@ -75,14 +297,29 @@
       "code": "DIX",
       "type": "percent",
       "percent": 10,
-      "excludedCategories": ["cat-boissons"]
+      "excludedCategories": [
+        "cat-boissons"
+      ]
     },
-    "cinqDollars": { "_id": "promo-5", "code": "CINQ", "type": "amount", "amount": 5, "excludedCategories": [] },
+    "cinqDollars": {
+      "_id": "promo-5",
+      "code": "CINQ",
+      "type": "amount",
+      "amount": 5,
+      "excludedCategories": []
+    },
     "poutineOfferte": {
       "_id": "promo-poutine",
       "code": "POUTINE",
       "type": "free_item",
       "freeItem": "poutine",
+      "excludedCategories": []
+    },
+    "pizzaOfferte": {
+      "_id": "promo-pizza",
+      "code": "PIZZA",
+      "type": "free_item",
+      "freeItem": "pizza",
       "excludedCategories": []
     }
   },
@@ -91,7 +328,9 @@
       "_id": "offre-15",
       "offerType": "discount_order",
       "discountValue": 15,
-      "excludedCategories": ["cat-boissons"]
+      "excludedCategories": [
+        "cat-boissons"
+      ]
     },
     "poutines25": {
       "_id": "offre-poutines",
@@ -110,22 +349,75 @@
     "fritesOffertes": {
       "_id": "offre-frites",
       "offerType": "free_item",
-      "freeItems": [{ "item": "frites", "size": "Moyen" }]
+      "freeItems": [
+        {
+          "item": "frites",
+          "size": "Moyen"
+        }
+      ]
     },
-    "bonus5DesVingtCinq": { "_id": "offre-bonus", "offerType": "bonus_basket", "discountValue": 5, "bonusThreshold": 25 },
+    "bonus5DesVingtCinq": {
+      "_id": "offre-bonus",
+      "offerType": "bonus_basket",
+      "discountValue": 5,
+      "bonusThreshold": 25
+    },
     "paliers": {
       "_id": "offre-paliers",
       "offerType": "tiered_discount",
       "tieredDiscounts": [
-        { "threshold": 20, "discountValue": 10 },
-        { "threshold": 30, "discountValue": 20 }
+        {
+          "threshold": 20,
+          "discountValue": 10
+        },
+        {
+          "threshold": 30,
+          "discountValue": 20
+        }
       ]
     },
-    "etapes": { "_id": "offre-etapes", "offerType": "split_discount", "discountSteps": [10, 20], "currentStep": 1 },
-    "livraisonOfferte": { "_id": "offre-livraison", "offerType": "free_delivery", "bonusThreshold": 20 },
-    "livraisonOfferteHautSeuil": { "_id": "offre-livraison-50", "offerType": "free_delivery", "bonusThreshold": 50 },
-    "cashback": { "_id": "offre-cashback", "offerType": "deferred_cashback", "deferredThreshold": 20, "discountValue": 5 },
-    "mystere": { "_id": "offre-mystere", "offerType": "mystery_gift", "mysteryThreshold": 25 }
+    "etapes": {
+      "_id": "offre-etapes",
+      "offerType": "split_discount",
+      "discountSteps": [
+        10,
+        20
+      ],
+      "currentStep": 1
+    },
+    "livraisonOfferte": {
+      "_id": "offre-livraison",
+      "offerType": "free_delivery",
+      "bonusThreshold": 20
+    },
+    "livraisonOfferteHautSeuil": {
+      "_id": "offre-livraison-50",
+      "offerType": "free_delivery",
+      "bonusThreshold": 50
+    },
+    "cashback": {
+      "_id": "offre-cashback",
+      "offerType": "deferred_cashback",
+      "deferredThreshold": 20,
+      "discountValue": 5
+    },
+    "mystere": {
+      "_id": "offre-mystere",
+      "offerType": "mystery_gift",
+      "mysteryThreshold": 25
+    },
+    "bogoPizzaFrites": {
+      "_id": "offre-bogo",
+      "offerType": "buy_one_get_one",
+      "triggerItem": "pizza",
+      "triggerItemSize": "Moyen",
+      "freeItems": [
+        {
+          "item": "frites",
+          "size": "Moyen"
+        }
+      ]
+    }
   },
   "scenarios": [
     {
@@ -133,73 +425,169 @@
       "user": "regulier",
       "deliveryMode": "pickup",
       "basket": "standard",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 0, "tip": 0, "tps": 1.53, "tvq": 3.04, "referralDiscountApplied": 0, "total": 35.07 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.53,
+        "tvq": 3.04,
+        "referralDiscountApplied": 0,
+        "total": 35.07
+      }
     },
     {
       "name": "client régulier, livraison : frais facturés et taxés",
       "user": "regulier",
       "deliveryMode": "delivery",
       "basket": "standard",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 4.99, "tip": 0, "tps": 1.77, "tvq": 3.54, "referralDiscountApplied": 0, "total": 40.8 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 4.99,
+        "tip": 0,
+        "tps": 1.77,
+        "tvq": 3.54,
+        "referralDiscountApplied": 0,
+        "total": 40.8
+      }
     },
     {
       "name": "1re commande : 20 % sur le sous-total",
       "user": "nouveau",
       "deliveryMode": "pickup",
       "basket": "standard",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 24.4, "deliveryFee": 0, "tip": 0, "tps": 1.22, "tvq": 2.43, "referralDiscountApplied": 0, "total": 28.05 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 28.05
+      }
     },
     {
       "name": "abonné, livraison : 15 % et livraison offerte",
       "user": "abonne",
       "deliveryMode": "delivery",
       "basket": "standard",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 25.93, "deliveryFee": 0, "tip": 0, "tps": 1.3, "tvq": 2.59, "referralDiscountApplied": 0, "total": 29.82 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.93,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.3,
+        "tvq": 2.59,
+        "referralDiscountApplied": 0,
+        "total": 29.82
+      }
     },
     {
       "name": "abonnement expiré : ni rabais ni livraison offerte",
       "user": "abonneExpire",
       "deliveryMode": "delivery",
       "basket": "standard",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 4.99, "tip": 0, "tps": 1.77, "tvq": 3.54, "referralDiscountApplied": 0, "total": 40.8 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 4.99,
+        "tip": 0,
+        "tps": 1.77,
+        "tvq": 3.54,
+        "referralDiscountApplied": 0,
+        "total": 40.8
+      }
     },
     {
       "name": "abonné : article gratuit du mois, seuls ses suppléments sont payés",
       "user": "abonne",
       "deliveryMode": "pickup",
       "basket": "articleAbonnement",
-      "expected": { "subTotal": 11.5, "discountedSubtotal": 9.78, "deliveryFee": 0, "tip": 0, "tps": 0.49, "tvq": 0.98, "referralDiscountApplied": 0, "total": 11.25 }
+      "expected": {
+        "subTotal": 11.5,
+        "discountedSubtotal": 9.78,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.49,
+        "tvq": 0.98,
+        "referralDiscountApplied": 0,
+        "total": 11.25
+      }
     },
     {
       "name": "pourboire 15 % calculé sur le sous-total remisé, hors taxes",
       "user": "nouveau",
       "deliveryMode": "pickup",
       "basket": "standard",
-      "tip": { "percent": 15 },
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 24.4, "deliveryFee": 0, "tip": 3.66, "tps": 1.22, "tvq": 2.43, "referralDiscountApplied": 0, "total": 31.71 }
+      "tip": {
+        "percent": 15
+      },
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 3.66,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 31.71
+      }
     },
     {
       "name": "pourboire libre de 3 $",
       "user": "regulier",
       "deliveryMode": "delivery",
       "basket": "standard",
-      "tip": { "amount": 3 },
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 4.99, "tip": 3, "tps": 1.77, "tvq": 3.54, "referralDiscountApplied": 0, "total": 43.8 }
+      "tip": {
+        "amount": 3
+      },
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 4.99,
+        "tip": 3,
+        "tps": 1.77,
+        "tvq": 3.54,
+        "referralDiscountApplied": 0,
+        "total": 43.8
+      }
     },
     {
       "name": "parrainage de 5 $ déduit avant les taxes",
       "user": "parrainagePartiel",
       "deliveryMode": "pickup",
       "basket": "standard",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 0, "tip": 0, "tps": 1.27, "tvq": 2.54, "referralDiscountApplied": 5, "total": 29.31 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 5,
+        "total": 29.31
+      }
     },
     {
       "name": "parrainage plus grand que la commande : total à 0",
       "user": "parrainageTotal",
       "deliveryMode": "delivery",
       "basket": "standard",
-      "tip": { "amount": 2 },
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 4.99, "tip": 2, "tps": 0.25, "tvq": 0.5, "referralDiscountApplied": 38.24, "total": 0 }
+      "tip": {
+        "amount": 2
+      },
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 4.99,
+        "tip": 2,
+        "tps": 0.25,
+        "tvq": 0.5,
+        "referralDiscountApplied": 38.24,
+        "total": 0
+      }
     },
     {
       "name": "code promo 10 % : ni la boisson exclue ni le combo ne sont remisés",
@@ -207,7 +595,16 @@
       "deliveryMode": "pickup",
       "basket": "avecBoissonEtCombo",
       "promoCode": "dixPourcentSansBoissons",
-      "expected": { "subTotal": 63, "discountedSubtotal": 59.95, "deliveryFee": 0, "tip": 0, "tps": 3, "tvq": 5.98, "referralDiscountApplied": 0, "total": 68.93 }
+      "expected": {
+        "subTotal": 63,
+        "discountedSubtotal": 59.95,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 3,
+        "tvq": 5.98,
+        "referralDiscountApplied": 0,
+        "total": 68.93
+      }
     },
     {
       "name": "code promo 5 $",
@@ -215,7 +612,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "promoCode": "cinqDollars",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 25.5, "deliveryFee": 0, "tip": 0, "tps": 1.27, "tvq": 2.54, "referralDiscountApplied": 0, "total": 29.31 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 0,
+        "total": 29.31
+      }
     },
     {
       "name": "code promo article gratuit : la poutine est déduite",
@@ -223,7 +629,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "promoCode": "poutineOfferte",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 20.5, "deliveryFee": 0, "tip": 0, "tps": 1.02, "tvq": 2.04, "referralDiscountApplied": 0, "total": 23.56 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 20.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.02,
+        "tvq": 2.04,
+        "referralDiscountApplied": 0,
+        "total": 23.56
+      }
     },
     {
       "name": "code promo et 1re commande : le code remplace les 20 %",
@@ -231,7 +646,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "promoCode": "cinqDollars",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 25.5, "deliveryFee": 0, "tip": 0, "tps": 1.27, "tvq": 2.54, "referralDiscountApplied": 0, "total": 29.31 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 0,
+        "total": 29.31
+      }
     },
     {
       "name": "offre 15 % : ni catégorie exclue ni article verrouillé promo, remplace les 20 %",
@@ -239,7 +663,16 @@
       "deliveryMode": "pickup",
       "basket": "avecBoissonEtCombo",
       "smartOffer": "rabais15SansBoissons",
-      "expected": { "subTotal": 63, "discountedSubtotal": 58.42, "deliveryFee": 0, "tip": 0, "tps": 2.92, "tvq": 5.83, "referralDiscountApplied": 0, "total": 67.17 }
+      "expected": {
+        "subTotal": 63,
+        "discountedSubtotal": 58.42,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 2.92,
+        "tvq": 5.83,
+        "referralDiscountApplied": 0,
+        "total": 67.17
+      }
     },
     {
       "name": "offre catégorie : 25 % sur les poutines",
@@ -247,7 +680,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "poutines25",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 28, "deliveryFee": 0, "tip": 0, "tps": 1.4, "tvq": 2.79, "referralDiscountApplied": 0, "total": 32.19 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 28,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.4,
+        "tvq": 2.79,
+        "referralDiscountApplied": 0,
+        "total": 32.19
+      }
     },
     {
       "name": "offre article : 3 $ sur la pizza",
@@ -255,7 +697,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "pizza3Dollars",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 27.5, "deliveryFee": 0, "tip": 0, "tps": 1.38, "tvq": 2.74, "referralDiscountApplied": 0, "total": 31.62 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 27.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.38,
+        "tvq": 2.74,
+        "referralDiscountApplied": 0,
+        "total": 31.62
+      }
     },
     {
       "name": "offre cadeau : frites offertes, l'offre remplace les 20 % de la 1re commande",
@@ -263,7 +714,16 @@
       "deliveryMode": "pickup",
       "basket": "avecCadeau",
       "smartOffer": "fritesOffertes",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 0, "tip": 0, "tps": 1.53, "tvq": 3.04, "referralDiscountApplied": 0, "total": 35.07 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.53,
+        "tvq": 3.04,
+        "referralDiscountApplied": 0,
+        "total": 35.07
+      }
     },
     {
       "name": "offre cadeau et code promo : le code s'applique, le cadeau et ses suppléments sortent de la commande",
@@ -272,7 +732,16 @@
       "basket": "avecCadeauGarni",
       "smartOffer": "fritesOffertes",
       "promoCode": "cinqDollars",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 25.5, "deliveryFee": 0, "tip": 0, "tps": 1.27, "tvq": 2.54, "referralDiscountApplied": 0, "total": 29.31 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 0,
+        "total": 29.31
+      }
     },
     {
       "name": "offre bonus : 5 $ dès 25 $",
@@ -280,7 +749,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "bonus5DesVingtCinq",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 25.5, "deliveryFee": 0, "tip": 0, "tps": 1.27, "tvq": 2.54, "referralDiscountApplied": 0, "total": 29.31 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 0,
+        "total": 29.31
+      }
     },
     {
       "name": "offre bonus sous le seuil : non appliquée, les 20 % de la 1re commande restent",
@@ -288,7 +766,16 @@
       "deliveryMode": "pickup",
       "basket": "petit",
       "smartOffer": "bonus5DesVingtCinq",
-      "expected": { "subTotal": 10, "discountedSubtotal": 8, "deliveryFee": 0, "tip": 0, "tps": 0.4, "tvq": 0.8, "referralDiscountApplied": 0, "total": 9.2 }
+      "expected": {
+        "subTotal": 10,
+        "discountedSubtotal": 8,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.4,
+        "tvq": 0.8,
+        "referralDiscountApplied": 0,
+        "total": 9.2
+      }
     },
     {
       "name": "offre à paliers : 20 % dès 30 $",
@@ -296,7 +783,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "paliers",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 24.4, "deliveryFee": 0, "tip": 0, "tps": 1.22, "tvq": 2.43, "referralDiscountApplied": 0, "total": 28.05 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 28.05
+      }
     },
     {
       "name": "offre par étapes : 2e étape à 20 %",
@@ -304,7 +800,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "etapes",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 24.4, "deliveryFee": 0, "tip": 0, "tps": 1.22, "tvq": 2.43, "referralDiscountApplied": 0, "total": 28.05 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 28.05
+      }
     },
     {
       "name": "offre livraison gratuite : frais annulés, elle remplace les 20 %",
@@ -312,7 +817,16 @@
       "deliveryMode": "delivery",
       "basket": "standard",
       "smartOffer": "livraisonOfferte",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 0, "tip": 0, "tps": 1.53, "tvq": 3.04, "referralDiscountApplied": 0, "total": 35.07 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.53,
+        "tvq": 3.04,
+        "referralDiscountApplied": 0,
+        "total": 35.07
+      }
     },
     {
       "name": "offre livraison gratuite sous le seuil : frais facturés",
@@ -320,7 +834,16 @@
       "deliveryMode": "delivery",
       "basket": "standard",
       "smartOffer": "livraisonOfferteHautSeuil",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 4.99, "tip": 0, "tps": 1.77, "tvq": 3.54, "referralDiscountApplied": 0, "total": 40.8 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 4.99,
+        "tip": 0,
+        "tps": 1.77,
+        "tvq": 3.54,
+        "referralDiscountApplied": 0,
+        "total": 40.8
+      }
     },
     {
       "name": "offre livraison gratuite en cueillette : sans effet, les 20 % restent",
@@ -328,7 +851,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "livraisonOfferte",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 24.4, "deliveryFee": 0, "tip": 0, "tps": 1.22, "tvq": 2.43, "referralDiscountApplied": 0, "total": 28.05 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 28.05
+      }
     },
     {
       "name": "cashback (étape 1) : les 20 % de la 1re commande restent",
@@ -336,7 +868,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "cashback",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 24.4, "deliveryFee": 0, "tip": 0, "tps": 1.22, "tvq": 2.43, "referralDiscountApplied": 0, "total": 28.05 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 28.05
+      }
     },
     {
       "name": "cadeau mystère au-dessus du seuil : pas de remise immédiate, remplace les 20 %",
@@ -344,7 +885,16 @@
       "deliveryMode": "pickup",
       "basket": "standard",
       "smartOffer": "mystere",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 30.5, "deliveryFee": 0, "tip": 0, "tps": 1.53, "tvq": 3.04, "referralDiscountApplied": 0, "total": 35.07 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.53,
+        "tvq": 3.04,
+        "referralDiscountApplied": 0,
+        "total": 35.07
+      }
     },
     {
       "name": "offre et code promo : le code remplace l'offre",
@@ -353,7 +903,16 @@
       "basket": "standard",
       "smartOffer": "paliers",
       "promoCode": "cinqDollars",
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 25.5, "deliveryFee": 0, "tip": 0, "tps": 1.27, "tvq": 2.54, "referralDiscountApplied": 0, "total": 29.31 }
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 0,
+        "total": 29.31
+      }
     },
     {
       "name": "abonné avec offre active : l'offre remplace les 15 %, livraison toujours offerte",
@@ -361,8 +920,222 @@
       "deliveryMode": "delivery",
       "basket": "standard",
       "smartOffer": "pizza3Dollars",
-      "tip": { "percent": 10 },
-      "expected": { "subTotal": 30.5, "discountedSubtotal": 27.5, "deliveryFee": 0, "tip": 2.75, "tps": 1.38, "tvq": 2.74, "referralDiscountApplied": 0, "total": 34.37 }
+      "tip": {
+        "percent": 10
+      },
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 27.5,
+        "deliveryFee": 0,
+        "tip": 2.75,
+        "tps": 1.38,
+        "tvq": 2.74,
+        "referralDiscountApplied": 0,
+        "total": 34.37
+      }
+    },
+    {
+      "name": "abonné + offre livraison gratuite : -15 % conservé et livraison offerte",
+      "user": "abonne",
+      "deliveryMode": "delivery",
+      "basket": "standard",
+      "smartOffer": "livraisonOfferte",
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.93,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.3,
+        "tvq": 2.59,
+        "referralDiscountApplied": 0,
+        "total": 29.82
+      }
+    },
+    {
+      "name": "abonné + cashback étape 1 : -15 % appliqué et livraison offerte",
+      "user": "abonne",
+      "deliveryMode": "delivery",
+      "basket": "standard",
+      "smartOffer": "cashback",
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.93,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.3,
+        "tvq": 2.59,
+        "referralDiscountApplied": 0,
+        "total": 29.82
+      }
+    },
+    {
+      "name": "abonné + offre article gratuit : cadeau appliqué, remplace -15 %, livraison offerte",
+      "user": "abonne",
+      "deliveryMode": "delivery",
+      "basket": "avecCadeau",
+      "smartOffer": "fritesOffertes",
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 30.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.53,
+        "tvq": 3.04,
+        "referralDiscountApplied": 0,
+        "total": 35.07
+      }
+    },
+    {
+      "name": "abonné + code promo 5 $ : le code remplace -15 %, livraison offerte conservée",
+      "user": "abonne",
+      "deliveryMode": "delivery",
+      "basket": "standard",
+      "promoCode": "cinqDollars",
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 25.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.27,
+        "tvq": 2.54,
+        "referralDiscountApplied": 0,
+        "total": 29.31
+      }
+    },
+    {
+      "name": "abonné + code promo 10 % sans boissons : combo et boisson exclus, livraison offerte",
+      "user": "abonne",
+      "deliveryMode": "delivery",
+      "basket": "avecBoissonEtCombo",
+      "promoCode": "dixPourcentSansBoissons",
+      "expected": {
+        "subTotal": 63,
+        "discountedSubtotal": 59.95,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 3,
+        "tvq": 5.98,
+        "referralDiscountApplied": 0,
+        "total": 68.93
+      }
+    },
+    {
+      "name": "abonné article du mois + code promo article gratuit identique : double remise bloquée",
+      "user": "abonne",
+      "deliveryMode": "pickup",
+      "basket": "articleAbonnement",
+      "promoCode": "pizzaOfferte",
+      "expected": {
+        "subTotal": 11.5,
+        "discountedSubtotal": 11.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.57,
+        "tvq": 1.15,
+        "referralDiscountApplied": 0,
+        "total": 13.22
+      }
+    },
+    {
+      "name": "anniversaire + code promo article gratuit identique : double remise bloquée",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "anniversairePoutine",
+      "promoCode": "poutineOfferte",
+      "expected": {
+        "subTotal": 22,
+        "discountedSubtotal": 22,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.1,
+        "tvq": 2.19,
+        "referralDiscountApplied": 0,
+        "total": 25.29
+      }
+    },
+    {
+      "name": "anniversaire + article identique payant + code promo article gratuit : seul l article payant est déduit",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "anniversaireEtPoutinePayante",
+      "promoCode": "poutineOfferte",
+      "expected": {
+        "subTotal": 11.5,
+        "discountedSubtotal": 1.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.08,
+        "tvq": 0.15,
+        "referralDiscountApplied": 0,
+        "total": 1.73
+      }
+    },
+    {
+      "name": "abonné BOGO avec déclencheur gratuit uniquement : BOGO non débloqué, -15 % conservé",
+      "user": "abonne",
+      "deliveryMode": "pickup",
+      "basket": "abonnementPizzaAvecBogoCadeau",
+      "smartOffer": "bogoPizzaFrites",
+      "expected": {
+        "subTotal": 10,
+        "discountedSubtotal": 8.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.43,
+        "tvq": 0.85,
+        "referralDiscountApplied": 0,
+        "total": 9.78
+      }
+    },
+    {
+      "name": "abonné + offre globale sur panier uniquement combo et boisson : rien à remiser, repli sur -15 %",
+      "user": "abonne",
+      "deliveryMode": "pickup",
+      "basket": "uniquementComboEtBoisson",
+      "smartOffer": "rabais15SansBoissons",
+      "expected": {
+        "subTotal": 32.5,
+        "discountedSubtotal": 27.63,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.38,
+        "tvq": 2.76,
+        "referralDiscountApplied": 0,
+        "total": 31.77
+      }
+    },
+    {
+      "name": "nouvel abonné : 1re commande -20 % l emporte sur -15 % et livraison offerte",
+      "user": "nouveauAbonne",
+      "deliveryMode": "delivery",
+      "basket": "standard",
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 24.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.22,
+        "tvq": 2.43,
+        "referralDiscountApplied": 0,
+        "total": 28.05
+      }
+    },
+    {
+      "name": "récompense avec suppléments atteignant le seuil d offre bonus 5 $ dès 25 $",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "avecRecompenseEtPizza",
+      "smartOffer": "bonus5DesVingtCinq",
+      "expected": {
+        "subTotal": 25.5,
+        "discountedSubtotal": 20.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.02,
+        "tvq": 2.04,
+        "referralDiscountApplied": 0,
+        "total": 23.56
+      }
     }
   ]
 }

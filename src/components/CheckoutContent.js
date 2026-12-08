@@ -9,6 +9,7 @@ import {
   useSelectBasketItems,
   useSelectBasketOffers,
   useSelectBasketTotal,
+  useSelectMissingGiftWarningDismissedOfferId,
 } from "@/context/BasketContext";
 
 import { getClosestRestaurant, hasValidCoords } from "@/utils/locationHandlers";
@@ -38,6 +39,7 @@ import {
   checkRestaurantOrderAvailability,
 } from "@/services/FoodServices";
 import toast from "react-hot-toast";
+import PaymentSuccessTick from "./PaymentSuccessTick";
 import {
   calculatePromoDiscountAmountForPromo,
   calculatePromoEligibleSubtotalForBasket,
@@ -63,6 +65,8 @@ import TipsBlock from "./TipsBlock";
 import ResumeBlock from "./ResumeBlock";
 import ProcessPaiement from "./ProcessPaiement";
 import MenuItemModal from "./MenuItemModal";
+import SmartOfferGiftAddedModal from "./SmartOfferGiftAddedModal";
+import { useAutoAddSmartOfferGift } from "@/hooks/useAutoAddSmartOfferGift";
 
 const SUBSCRIPTION_DISCOUNT_PERCENT = 15;
 const BIRTHDAY_TIMEZONE = "America/Toronto";
@@ -183,7 +187,13 @@ const getExpectedSubscriptionCycleKey = (user, fallbackDate = new Date()) => {
 
 const CheckoutContent = ({ restaurantsSettings }) => {
   const { user, loading } = useUser();
-  const { removeFromBasket, convertSmartOfferGiftToPaid, restoreSmartOfferGift } = useBasket();
+  const {
+    removeFromBasket,
+    convertSmartOfferGiftToPaid,
+    restoreSmartOfferGift,
+    dismissMissingGiftWarningForOffer,
+  } = useBasket();
+  const dismissedGiftOfferId = useSelectMissingGiftWarningDismissedOfferId();
   const basket = useSelectBasket();
   const basketItems = useSelectBasketItems();
   const basketOffers = useSelectBasketOffers();
@@ -340,12 +350,18 @@ const CheckoutContent = ({ restaurantsSettings }) => {
   const [showMissingGiftDialog, setShowMissingGiftDialog] = useState(false);
   const giftWarningAcknowledgedRef = useRef(false);
   const pendingPayActionRef = useRef(null);
+  const currentSmartOfferId = String(smartOffer?._id || "");
+  const giftWarningAlreadyDismissed = Boolean(
+    currentSmartOfferId && dismissedGiftOfferId === currentSmartOfferId
+  );
   const beforePay = (action) => {
     const giftMissing =
       smartOfferActivated &&
       !promoCodeApplied &&
       isSmartOfferGiftMissing({ smartOffer, basketItems, basketSubtotal: toSafeNumber(subTotal, 0) });
-    if (!giftMissing || giftWarningAcknowledgedRef.current) return true;
+    if (!giftMissing || giftWarningAcknowledgedRef.current || giftWarningAlreadyDismissed) {
+      return true;
+    }
     pendingPayActionRef.current = action || null;
     setShowMissingGiftDialog(true);
     return false;
@@ -360,6 +376,9 @@ const CheckoutContent = ({ restaurantsSettings }) => {
   };
   const continueWithoutGift = () => {
     giftWarningAcknowledgedRef.current = true;
+    if (currentSmartOfferId) {
+      dismissMissingGiftWarningForOffer(currentSmartOfferId);
+    }
     const action = pendingPayActionRef.current;
     closeGiftWarning();
     // Apple Pay ne peut pas être relancé par programme : le client reclique (sans nouvel avertissement).
@@ -887,7 +906,10 @@ const CheckoutContent = ({ restaurantsSettings }) => {
       !["free_item", "buy_one_get_one", "mystery_gift"].includes(smartOffer?.offerType) ||
       !matchingOption
     ) {
-      removeFromBasket(selectedSmartOfferFreeItem.uid);
+      removeFromBasket({
+        uid: selectedSmartOfferFreeItem.uid,
+        isAutoRevert: true,
+      });
     }
   }, [
     removeFromBasket,
@@ -899,6 +921,28 @@ const CheckoutContent = ({ restaurantsSettings }) => {
     smartOfferThresholdReached,
     smartOfferFreeItemOptions,
   ]);
+
+  const autoGiftModalProps = useAutoAddSmartOfferGift({
+    enabled: !isSuccessRedirecting,
+    smartOffer,
+    smartOfferActivated: smartOfferSelectedForOrder,
+    basketItems,
+    basketOffers,
+    basketRewards: basket?.rewards,
+    basketSubtotal: subTotal,
+    onCustomizeSingleGift: (existingGift, giftOption) => {
+      const targetId = existingGift?.id || giftOption?.id;
+      if (!targetId) return;
+      setSmartOfferItemChoice({
+        id: targetId,
+        size: existingGift?.lockedSize || giftOption?.lockedSize || "",
+      });
+      setShowSmartOfferItemModal(true);
+    },
+    onChangeMultipleGifts: () => {
+      router.push("/menu/cadeaux");
+    },
+  });
 
   useEffect(() => {
     if (!smartOfferAppliedToOrder) return;
@@ -1105,15 +1149,21 @@ const CheckoutContent = ({ restaurantsSettings }) => {
 
   if (isSuccessRedirecting) {
     return (
-      <div className="md:mt-28 mt-20 bg-[#F3F4F6] md:px-14 px-4 pt-8 pb-20 min-h-screen">
-        <div className="md:w-[70%] w-full mx-auto">
-          <div className="rounded-md bg-white p-6 shadow-md">
-            <div className="animate-pulse">
-              <div className="w-full h-10 bg-gray-200 mb-4" />
-              <div className="w-full h-10 bg-gray-200 mb-4" />
-              <div className="w-full h-10 bg-gray-200 mb-4" />
-            </div>
+      <div className="md:mt-28 mt-20 bg-[#F3F4F6] md:px-14 px-4 pt-8 pb-20 min-h-screen flex items-center justify-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center success-card-in"
+        >
+          <div className="mb-4">
+            <PaymentSuccessTick label="Paiement réussi" />
           </div>
+          <h2 className="font-inter text-xl font-bold text-gray-900 mb-2">
+            Paiement réussi
+          </h2>
+          <p className="font-inter text-sm text-gray-600">
+            Redirection vers la confirmation de votre commande...
+          </p>
         </div>
       </div>
     );
@@ -1139,6 +1189,7 @@ const CheckoutContent = ({ restaurantsSettings }) => {
         setShowMenuItemModal={setShowBirthdayItemModal}
         isBirthdayFreeItem
       />
+      <SmartOfferGiftAddedModal {...autoGiftModalProps} />
       <MenuItemModal
         key={`${smartOfferItemChoice?.id || "smart-offer-item"}-${smartOfferItemChoice?.size || "default"}`}
         itemId={smartOfferItemChoice?.id || null}
@@ -1245,7 +1296,7 @@ const CheckoutContent = ({ restaurantsSettings }) => {
                 {deliveryMode === "delivery" && (
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-inter text-sm text-[#4B5563]">
-                      Livraison gratuit
+                      Livraison gratuite
                     </p>
                     <p className="font-inter font-semibold text-sm text-black">
                       {potentialSubscriptionDeliverySavings.toFixed(2)}$
@@ -1482,6 +1533,14 @@ const CheckoutContent = ({ restaurantsSettings }) => {
             subTotal={subTotal}
             promoCodeError={promoCodeError}
             setPromoCodeError={setPromoCodeError}
+            activeSmartOffer={smartOfferActivated && smartOffer ? smartOffer : null}
+            onPromoReplacesSmartOffer={() =>
+              basketItems
+                .filter((item) => item?.isSmartOfferFreeItem)
+                .forEach((item) =>
+                  removeFromBasket({ uid: item.uid, isAutoRevert: true }),
+                )
+            }
           />
 
           <TipsBlock
@@ -1948,6 +2007,7 @@ const CheckoutContent = ({ restaurantsSettings }) => {
             instructions={instructions}
             beforePay={beforePay}
             onOrderSuccess={() => {
+              setIsSuccessRedirecting(true);
               clearSmartOffer();
             }}
           />

@@ -14,6 +14,8 @@ const UpdateAddressModal = ({
       <div className="bg-white p-6 rounded-md shadow-md w-11/12 max-w-md">
         <div className="flex justify-end">
           <button
+            type="button"
+            aria-label="Fermer"
             className="text-gray-500 hover:text-gray-700"
             onClick={() => setShowUpdateAddressModal(false)}
           >
@@ -26,7 +28,7 @@ const UpdateAddressModal = ({
 
         <div>
           <select
-            className="mt-3 max-w-full px-3 py-2 border rounded-md text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-pr bg-white"
+            className="mt-3 w-full max-w-full px-3 py-2 border rounded-md text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-pr bg-white"
             value={address?._id || address?.address || ""}
             onChange={(e) => {
               const selected = addresses.find(

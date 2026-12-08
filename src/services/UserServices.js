@@ -234,14 +234,18 @@ const setUserInfo = async (id, name, email, address, coords, date, referralCode)
     };
   }
 };
-const updateUserInfo = async (id, name, email) => {
+const updateUserInfo = async (id, profileOrName, maybeEmail) => {
+  const payload =
+    profileOrName && typeof profileOrName === "object"
+      ? profileOrName
+      : {
+          name: profileOrName,
+          email: maybeEmail,
+        };
   try {
     let updateUserInfoResponse = await axios.put(
       `${API_URL}/users/update/${id}`,
-      {
-        name,
-        email,
-      },
+      payload,
       { headers: await getAuthHeaders() }
     );
     if (updateUserInfoResponse.status === 200) {

@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import { filterCategoriesWithSlug } from "@/domain/menu/categoryHelpers";
 
 export default function MenuCategoriesSection({
   categories,
   selectedCategory,
 }) {
-  if (!categories?.length) return null;
+  const validCategories = filterCategoriesWithSlug(categories);
+  if (!validCategories.length) return null;
 
   return (
     <nav aria-label="Catégories du menu" className="sticky top-28 z-20 flex gap-2 overflow-x-auto border-b border-[#ece5d9] bg-white/95 px-5 py-3 shadow-sm backdrop-blur md:top-37 md:px-14">
-      {categories.map((category) => {
+      {validCategories.map((category) => {
         const active = category.slug === selectedCategory;
         const href = `/menu/${category.slug}`;
         return (

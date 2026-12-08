@@ -1,6 +1,7 @@
 "use client";
 import Spinner from "@/components/spinner/Spinner";
 import { useUser } from "@/context/UserContext";
+import { getUserInitial } from "@/domain/profile/profileHelpers";
 import Link from "next/link";
 import React, { useEffect } from "react";
 import { FaClockRotateLeft, FaUsers, FaCopy, FaCreditCard } from "react-icons/fa6";
@@ -56,11 +57,11 @@ const Page = () => {
       <div className="bg-black rounded-xl shadow-md p-4 flex flex-col items-center">
         <div className="md:w-24 md:h-24 h-16 w-16 rounded-full overflow-hidden border-4 border-white mb-2 flex items-center justify-center ">
           <p className="md:text-5xl text-2xl font-bold text-white font-inter uppercase">
-            {user?.email[0] || "A"}
+            {getUserInitial(user)}
           </p>
         </div>
-        <p className="md:text-2xl text-lg font-bold text-white font-interuppercase">
-          {user.name}
+        <p className="md:text-2xl text-lg font-bold text-white font-inter uppercase">
+          {user?.name || "Client"}
         </p>
         <p className="md:text-sm text-xs font-bold text-white font-inter uppercase mt-1">
           {user?.email}

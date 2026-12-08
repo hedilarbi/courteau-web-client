@@ -218,7 +218,8 @@ const ProcessPaiement = ({
 
               {/* Change restaurant button */}
               <button
-                className="w-full border-2 border-pr text-pr font-inter font-semibold text-base py-3 rounded-full cursor-pointer hover:bg-[#FEF3C7] transition"
+                type="button"
+                className="w-full border-2 border-[#B45309] text-[#92400E] font-inter font-semibold text-base py-3 rounded-full cursor-pointer hover:bg-[#FEF3C7] transition"
                 onClick={handleChangeRestaurant}
               >
                 Non, changer de succursale

@@ -1,6 +1,12 @@
 "use client";
 import Spinner from "@/components/spinner/Spinner";
 import { useUser } from "@/context/UserContext";
+import {
+  formatOrderDate,
+  formatOrderPrice,
+  getOrderStatusLabel,
+  getOrderStatusTextClass,
+} from "@/domain/order/orderDisplayHelpers";
 import { getOrdersList } from "@/services/UserServices";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,7 +25,10 @@ const Page = () => {
       const response = await getOrdersList(user._id);
 
       if (response.status) {
-        setOrders(response.data.orders);
+        const list = Array.isArray(response.data?.orders)
+          ? response.data.orders.filter(Boolean)
+          : [];
+        setOrders(list);
       }
     } catch (error) {
       setError(error);
@@ -33,7 +42,7 @@ const Page = () => {
     else if (!loading && !user) {
       router.push("/connexion");
     }
-  }, [loading]);
+  }, [user, loading]);
 
   if (loading || isLoading) {
     return (
@@ -42,38 +51,21 @@ const Page = () => {
       </div>
     );
   }
-  const getStatusLabel = (status) =>
-    status === "Livreé" ? "Livrée" : status;
+  const getStatusLabel = getOrderStatusLabel;
+  const statusStyles = getOrderStatusTextClass;
 
-  const statusStyles = (status) => {
-    switch (getStatusLabel(status)) {
-      case "Livrée":
-        return "text-green-400";
-      case "En cours":
-        return "text-yellow-400";
-      case "Annulé":
-        return "text-red-400";
-      case "En Livraison":
-        return "text-yellow-400";
-
-      case "Terminée":
-        return "text-green-400";
-      case "Ramassé":
-        return "text-green-400";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
   return (
     <div>
       <div className="md:mt-28 mt-20 bg-[#F3F4F6] md:px-14 px-4 pt-2 pb-20 min-h-screen">
-        <div className="flex items-center  gap-2 my-6">
-          <div
-            className="bg-black rounded-full h-8 w-8 md:h-10 md:w-10 flex justify-center items-center p-2 text-pr"
+        <div className="flex items-center gap-2 my-6">
+          <button
+            type="button"
+            aria-label="Retour au profil"
+            className="bg-black rounded-full h-8 w-8 md:h-10 md:w-10 flex justify-center items-center p-2 text-pr cursor-pointer"
             onClick={() => router.replace("/profil")}
           >
             <FaArrowLeftLong />
-          </div>
+          </button>
           <h1 className="text-2xl font-bold">Mes Commandes</h1>
         </div>
         {error && <p className="text-red-500">Erreur : {error.message}</p>}
@@ -95,12 +87,12 @@ const Page = () => {
                     Commande #{order.code}
                   </h2>
                   <p className="text-gray-600 mb-1">
-                    Date: {new Date(order.createdAt).toLocaleDateString()}
+                    Date: {formatOrderDate(order.createdAt)}
                   </p>
                 </div>
                 <div>
                   <p className="text-gray-600 mb-1">
-                    Total: ${order.total_price.toFixed(2)}
+                    Total: ${formatOrderPrice(order.total_price)}
                   </p>
                   <p className="text-gray-600">
                     Statut:{" "}

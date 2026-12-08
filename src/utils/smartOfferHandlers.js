@@ -55,7 +55,13 @@ export const hasBuyOneGetOneTriggerInBasket = (
   const expectedSize = getBuyOneGetOneTriggerSize(smartOffer);
 
   return (basketItems || []).some((basketItem) => {
-    if (basketItem?.isSmartOfferFreeItem) return false;
+    if (
+      basketItem?.isSmartOfferFreeItem ||
+      basketItem?.isSubscriptionFreeItem ||
+      basketItem?.isBirthdayFreeItem
+    ) {
+      return false;
+    }
     if (getBasketItemMenuItemId(basketItem) !== triggerId) return false;
     return !expectedSize || getBasketItemSize(basketItem) === expectedSize;
   });
@@ -102,13 +108,8 @@ export const getSmartOfferGiftStatus = ({
 export const isSmartOfferGiftUnlocked = (params) =>
   getSmartOfferGiftStatus(params).unlocked;
 
-/** Cadeaux proposés par l'offre : `freeItems` si présent, sinon `freeItem` seul. */
-export const getSmartOfferGiftOptions = (smartOffer) =>
-  (Array.isArray(smartOffer?.freeItems) && smartOffer.freeItems.length
-    ? smartOffer.freeItems
-    : smartOffer?.freeItem
-      ? [{ item: smartOffer.freeItem, size: smartOffer.giftItemSize || "" }]
-      : [])
+const mapRawGiftOptions = (rawOptions) =>
+  (Array.isArray(rawOptions) ? rawOptions : [])
     .map((option) => {
       const item =
         option?.item && typeof option.item === "object"
@@ -121,6 +122,16 @@ export const getSmartOfferGiftOptions = (smartOffer) =>
       };
     })
     .filter((option) => option.id);
+
+/** Cadeaux proposés par l'offre : `freeItems` si valide, sinon repli sur `freeItem`. */
+export const getSmartOfferGiftOptions = (smartOffer) => {
+  const fromList = mapRawGiftOptions(smartOffer?.freeItems);
+  if (fromList.length > 0) return fromList;
+  if (!smartOffer?.freeItem) return [];
+  return mapRawGiftOptions([
+    { item: smartOffer.freeItem, size: smartOffer.giftItemSize || "" },
+  ]);
+};
 
 /** Le cadeau unique de l'offre, ou null s'il y a un choix à faire (ou rien). */
 export const getSingleSmartOfferGiftOption = (smartOffer) => {

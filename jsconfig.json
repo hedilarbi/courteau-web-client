@@ -1,7 +1,27 @@
 {
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
-  }
+  },
+  "include": [
+    "src/domain/**/*.js",
+    "src/application/**/*.js",
+    "src/infrastructure/**/*.js",
+    "src/app/actions.js",
+    "src/app/(site)/app/route.js",
+    "src/app/api/users/desabonnement/route.js",
+    "src/middleware.js"
+  ]
 }

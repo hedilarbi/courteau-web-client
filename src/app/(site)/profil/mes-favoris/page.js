@@ -1,6 +1,8 @@
 "use client";
+import LikeButton from "@/components/LikeButton";
 import Spinner from "@/components/spinner/Spinner";
 import { useUser } from "@/context/UserContext";
+import { translate } from "@/domain/i18n/messages";
 import { getFavoritesList } from "@/services/UserServices";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,7 +21,11 @@ const Page = () => {
       setIsLoading(true);
       const response = await getFavoritesList(user._id);
       if (response.status) {
-        setFavorites(response.data.favorites);
+        setFavorites(
+          Array.isArray(response.data?.favorites)
+            ? response.data.favorites.filter(Boolean)
+            : [],
+        );
       }
     } catch (error) {
       console.error(error);
@@ -49,17 +55,19 @@ const Page = () => {
   return (
     <div className="md:mt-28 mt-20 bg-[#F3F4F6] md:px-14 px-4 pt-2 pb-20 min-h-screen ">
       <div className="flex items-center  gap-2 my-6">
-        <div
-          className="bg-black rounded-full h-8 w-8 md:h-10 md:w-10 flex justify-center items-center p-2 text-pr"
+        <button
+          type="button"
+          aria-label="Retour au profil"
+          className="bg-black rounded-full h-8 w-8 md:h-10 md:w-10 flex justify-center items-center p-2 text-pr cursor-pointer"
           onClick={() => router.replace("/profil")}
         >
           <FaArrowLeftLong />
-        </div>
+        </button>
         <h1 className="text-2xl font-bold">Mes Favoris</h1>
       </div>
 
       {favorites.length === 0 ? (
-        <p className="text-gray-500">Vous n&apos;avez pas encore de favoris.</p>
+        <p className="text-gray-500">{translate("favorites.empty")}</p>
       ) : (
         <ul className="space-y-4">
           {favorites.map((item) => (
@@ -68,22 +76,44 @@ const Page = () => {
               className="bg-white p-4 rounded-lg shadow-md flex justify-between items-center"
             >
               <div className="flex items-center mr-4">
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  width={100}
-                  height={100}
-                  className="rounded-full h-14 w-14"
-                />
+                {item.image?.trim() ? (
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    width={100}
+                    height={100}
+                    className="rounded-full h-14 w-14 object-cover"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="rounded-full h-14 w-14 bg-gray-100 border border-gray-200 flex items-center justify-center text-xs text-gray-400"
+                  >
+                    —
+                  </div>
+                )}
 
                 <h2 className="text-lg font-semibold ml-2">{item.name}</h2>
               </div>
-              <Link
-                className="bg-pr text-black px-4 py-2 rounded-lg font-semibold"
-                href={`/menu/articles/${item.slug}`}
-              >
-                Voir
-              </Link>
+              <div className="flex items-center gap-3">
+                <LikeButton
+                  itemId={String(item._id)}
+                  variant="inline"
+                  onToggle={(isNowFav) => {
+                    if (!isNowFav) {
+                      setFavorites((prev) =>
+                        prev.filter((f) => String(f._id) !== String(item._id)),
+                      );
+                    }
+                  }}
+                />
+                <Link
+                  className="bg-pr text-black px-4 py-2 rounded-lg font-semibold"
+                  href={`/menu/articles/${item.slug}`}
+                >
+                  Voir
+                </Link>
+              </div>
             </li>
           ))}
         </ul>

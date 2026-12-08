@@ -405,6 +405,58 @@ const getItemBySlug = async (slug) => {
     };
   }
 };
+const getMenuItemsByCategorySlug = async (categorySlug) => {
+  try {
+    const safeSlug = encodeURIComponent(categorySlug);
+    const response = await axios.get(
+      `${API_URL}/menuItems/category/slug/${safeSlug}`,
+      { timeout: 10000 },
+    );
+    if (response?.status === 200) {
+      return {
+        status: true,
+        message: "menu items data fetched",
+        data: response.data,
+      };
+    }
+    return {
+      status: false,
+      message: "menu items data not found",
+    };
+  } catch (error) {
+    return {
+      status: false,
+      message: error.message,
+    };
+  }
+};
+const getCartSuggestions = async (restaurantId) => {
+  try {
+    const config = restaurantId
+      ? { params: { restaurantId }, timeout: 10000 }
+      : { timeout: 10000 };
+    const response = await axios.get(
+      `${API_URL}/settings/cart-suggestions`,
+      config,
+    );
+    if (response?.status === 200 && response?.data?.success !== false) {
+      return {
+        status: true,
+        message: "cart suggestions fetched",
+        data: response?.data?.data ?? response?.data,
+      };
+    }
+    return {
+      status: false,
+      message: "cart suggestions not found",
+    };
+  } catch (error) {
+    return {
+      status: false,
+      message: error.message,
+    };
+  }
+};
 const verifyPromoCode = async (code, userId) => {
   try {
     let response = await axios.post(
@@ -455,6 +507,8 @@ export {
   getMenuItemsByCategory,
   getOffer,
   getItemBySlug,
+  getMenuItemsByCategorySlug,
+  getCartSuggestions,
   verifyPromoCode,
   checkRestaurantOrderAvailability,
 };

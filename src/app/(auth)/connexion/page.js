@@ -110,10 +110,7 @@ export default function ConnexionPage() {
           </p>
 
           <div className="mb-4 mt-4">
-            <label
-              htmlFor="email"
-              className="block text-base font-medium text-gray-700"
-            >
+            <label className="block text-base font-medium text-gray-700">
               Numéro de téléphone
             </label>
             <div className="flex items-center border-[#B4B4B4] bg-white  rounded-md shadow-sm mt-1 px-3 ">
@@ -122,7 +119,7 @@ export default function ConnexionPage() {
                 alt="Flag"
                 width={30}
                 height={30}
-                className="mr-2 ontain bg-no-repeat"
+                className="mr-2 object-contain bg-no-repeat"
               />
               <input
                 ref={phoneNumberInput}
@@ -149,31 +146,36 @@ export default function ConnexionPage() {
           </button>
           <p className="mt-4 text-sm text-gray-600 text-center">
             En vous connectant, vous acceptez nos{" "}
-            <span
-              className="text-pr cursor-pointer"
+            <button
+              type="button"
+              className="text-[#9A5B00] hover:text-black underline font-semibold cursor-pointer"
               onClick={() => router.push("/termes-conditions")}
             >
               Conditions d&apos;utilisation
-            </span>{" "}
+            </button>
             .
           </p>
 
           <p className="mt-4 text-sm text-gray-700 text-center">
             Vous n&apos;avez pas de compte ?{" "}
-            <span
-              className="text-pr cursor-pointer underline"
+            <button
+              type="button"
+              className="text-[#9A5B00] hover:text-black underline font-semibold cursor-pointer"
               onClick={() => router.push("/inscription")}
             >
               Inscrivez-vous
-            </span>
+            </button>
           </p>
 
-          <p
-            className="text-pr cursor-pointer text-center mt-3 underline"
-            onClick={() => router.push("/")}
-          >
-            Page d&apos;accueil
-          </p>
+          <div className="text-center mt-3">
+            <button
+              type="button"
+              className="text-[#9A5B00] hover:text-black underline font-semibold cursor-pointer"
+              onClick={() => router.push("/")}
+            >
+              Page d&apos;accueil
+            </button>
+          </div>
         </div>
       </div>
     </div>

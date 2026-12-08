@@ -133,6 +133,7 @@ export async function generateStaticParams() {
 
 import ArticleComponent from "@/components/ArticleComponent";
 import BackButton from "@/components/BackButton";
+import LikeButton from "@/components/LikeButton";
 
 export default async function Page({ params }) {
   const { slug: menuItemSlug } = await params;
@@ -217,7 +218,8 @@ export default async function Page({ params }) {
       <div className="flex md:flex-row flex-col md:gap-10 gap-5 items-start">
         {/* Colonne visuel + description */}
         <article className="md:w-1/2 w-full rounded-md shadow-lg bg-white">
-          <div className=" md:px-8 md:py-4 px-0 py-0">
+          <div className="relative md:px-8 md:py-4 px-0 py-0">
+            <LikeButton itemId={String(item._id)} />
             <Image
               src={item.image}
               alt={item.name}

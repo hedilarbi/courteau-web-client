@@ -1,5 +1,6 @@
 // components/CategoriesSectionContient.jsx
 import { getCategories } from "@/services/FoodServices";
+import { filterCategoriesWithSlug } from "@/domain/menu/categoryHelpers";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -9,7 +10,7 @@ const CategoriesSectionContient = async () => {
   let data = [];
   try {
     const res = await getCategories(); // ⚠️ Assure-toi que ce fetch est cacheable côté serveur (ISR/tags si possible)
-    data = Array.isArray(res?.data) ? res.data : [];
+    data = filterCategoriesWithSlug(res?.data);
   } catch (e) {
     // En prod, on reste silencieux côté UI
     console.error("Échec du chargement des catégories :", e);

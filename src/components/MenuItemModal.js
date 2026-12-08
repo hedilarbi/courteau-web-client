@@ -14,6 +14,7 @@ import { FaCheck } from "react-icons/fa";
 import { IoChatbubble } from "react-icons/io5";
 
 import ItemLoadingSkeleton from "./ItemLoadingSkeleton";
+import LikeButton from "./LikeButton";
 import { useUser } from "@/context/UserContext";
 const parseRuleValue = (value) => {
   const parsed = Number(value);
@@ -380,6 +381,7 @@ const MenuItemModal = ({
         originalPrice: totalItemPrice,
         category: item?.category?._id || item?.category || null,
         categoryName: item?.category?.name || "",
+        categorySlug: item?.category?.slug || "",
         promoLocked: Boolean(item?.promo_locked),
         subscriptionFreeItemExtraPrice: isFreeItemFlow
           ? extraCustomizationTotal
@@ -408,6 +410,7 @@ const MenuItemModal = ({
         originalPrice: totalItemPrice,
         category: item?.category?._id || item?.category || null,
         categoryName: item?.category?.name || "",
+        categorySlug: item?.category?.slug || "",
         promoLocked: Boolean(item?.promo_locked),
         subscriptionFreeItemExtraPrice: isFreeItemFlow
           ? extraCustomizationTotal
@@ -457,7 +460,8 @@ const MenuItemModal = ({
         <div className=" ">
           <div className=" flex md:flex-row flex-col md:gap-10 gap-5 items-start pb-10 ">
             <div className="md:w-1/2 w-full rounded-md  shadow-lg  bg-white ">
-              <div className="md:px-10 md:py-8 px-0 py-0 ">
+              <div className="relative md:px-10 md:py-8 px-0 py-0 ">
+                {item?._id && <LikeButton itemId={String(item._id)} />}
                 <Image
                   src={item.image}
                   alt={item.name}

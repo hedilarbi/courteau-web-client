@@ -116,7 +116,8 @@ const OtpContent = ({ phoneNumber }) => {
           Vérifier Votre Numéro de Téléphone
         </p>
         <p className="font-inter text-black text-center text-sm md:text-base mb-8">
-          Entrez le code de vérification envoyé à {phoneNumber}
+          Entrez le code de vérification envoyé{" "}
+          {phoneNumber ? `à ${phoneNumber}` : "à votre numéro de téléphone"}
         </p>
         <OTPInput
           value={otp}
@@ -152,7 +153,7 @@ const OtpContent = ({ phoneNumber }) => {
             Vous n&apos;avez pas reçu le code ?{" "}
             <button
               type="button"
-              className="text-pr cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-[#9A5B00] hover:text-black underline font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={resendCode}
               disabled={resending}
             >

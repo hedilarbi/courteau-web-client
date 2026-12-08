@@ -73,6 +73,9 @@ export const calculatePromoEligibleSubtotalForBasket = ({
   return roundMoney(eligibleItemsSubtotal, 0);
 };
 
+const isAlreadyFreeBasketItem = (item) =>
+  Boolean(item?.isSmartOfferFreeItem || item?.isSubscriptionFreeItem || item?.isBirthdayFreeItem);
+
 export const calculatePromoDiscountAmountForPromo = (
   promoCode,
   eligibleSubtotal,
@@ -98,10 +101,11 @@ export const calculatePromoDiscountAmountForPromo = (
     const freeItemId = String(promoCode.freeItem?._id || promoCode.freeItem || "").trim();
     if (!freeItemId) return 0;
     
-    // Le cadeau d'une offre personnalisée ne peut pas servir d'article gratuit au code.
+    // Un article déjà offert (offre personnalisée, abonnement ou anniversaire) ne peut pas servir
+    // d'article gratuit au code promo.
     const matchingItem = basketItems.find(
       (item) =>
-        !item?.isSmartOfferFreeItem &&
+        !isAlreadyFreeBasketItem(item) &&
         String(item?.id || item?.item || "").trim() === freeItemId
     );
 
@@ -149,10 +153,11 @@ export const validatePromoCodeAgainstBasket = (promoCode, basketItems = []) => {
     if (!freeItemId) {
       return { isValid: false, message: "Ce code promo est invalide." };
     }
-    // Le cadeau d'une offre personnalisée ne peut pas servir d'article gratuit au code.
+    // Un article déjà offert (offre personnalisée, abonnement ou anniversaire) ne peut pas servir
+    // d'article gratuit au code promo.
     const matchingItem = basketItems.find(
       (item) =>
-        !item?.isSmartOfferFreeItem &&
+        !isAlreadyFreeBasketItem(item) &&
         String(item?.id || item?.item || "").trim() === freeItemId
     );
     if (!matchingItem) {

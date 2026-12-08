@@ -1,4 +1,8 @@
-import { useBasket, useSelectBasket } from "@/context/BasketContext";
+import {
+  useBasket,
+  useSelectBasket,
+  useSelectMissingGiftWarningDismissedOfferId,
+} from "@/context/BasketContext";
 import { sendGTMEvent } from "@next/third-parties/google";
 import Image from "next/image";
 import React, { useRef } from "react";
@@ -32,6 +36,11 @@ import {
 } from "@/utils/smartOfferHandlers";
 import { getExcludedCategoriesText, getOfferDetailText, getOfferHeadline } from "@/utils/smartOfferDisplay";
 import NoUserModal from "./NoUserModal";
+import CartCheckoutSuggestionsModal from "./CartCheckoutSuggestionsModal";
+import SmartOfferGiftAddedModal from "./SmartOfferGiftAddedModal";
+import { useCartCheckoutSuggestions } from "@/hooks/useCartCheckoutSuggestions";
+import { useAutoAddSmartOfferGift } from "@/hooks/useAutoAddSmartOfferGift";
+import { shouldOpenCartSuggestions } from "@/domain/cart/cartCheckoutSuggestionsPolicy";
 
 const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
   const basket = useSelectBasket();
@@ -120,8 +129,17 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
     return null;
   })();
 
-  const { removeFromBasket, removeOfferFromBasket, removeRewardFromBasket } =
-    useBasket();
+  const {
+    removeFromBasket,
+    removeOfferFromBasket,
+    removeRewardFromBasket,
+    dismissMissingGiftWarningForOffer,
+  } = useBasket();
+  const dismissedGiftOfferId = useSelectMissingGiftWarningDismissedOfferId();
+  const currentSmartOfferId = String(smartOffer?._id || "");
+  const giftWarningAlreadyDismissed = Boolean(
+    currentSmartOfferId && dismissedGiftOfferId === currentSmartOfferId,
+  );
   const [showOfferModal, setShowOfferModal] = React.useState(false);
   const [showItemModal, setShowItemModal] = React.useState(false);
   const [itemId, setItemId] = React.useState(null);
@@ -149,6 +167,39 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
   };
 
   const [showMissingGiftDialog, setShowMissingGiftDialog] = React.useState(false);
+  const {
+    suggestionsConfig,
+    suggestionsCompleted,
+    suggestionsModalVisible,
+    activeCategoryId,
+    setActiveCategoryId,
+    openSuggestionsModal,
+    dismissSuggestionsModal,
+    completeSuggestionsModal,
+  } = useCartCheckoutSuggestions({ enabled: showBasketSlider });
+
+  const autoGiftModalProps = useAutoAddSmartOfferGift({
+    enabled: showBasketSlider,
+    smartOffer: availableSmartOffer,
+    smartOfferActivated,
+    basketItems: basket.items,
+    basketOffers: basket.offers,
+    basketRewards: basket.rewards,
+    basketSubtotal: trackedBasketSubtotal,
+    onCustomizeSingleGift: (existingGift, giftOption) => {
+      const targetId = existingGift?.id || giftOption?.id;
+      if (!targetId) return;
+      setItemId(targetId);
+      setItemUID(existingGift?.uid || null);
+      setItemLockedSize(existingGift?.lockedSize || giftOption?.lockedSize || null);
+      setShowItemModal(true);
+    },
+    onChangeMultipleGifts: () => {
+      setShowBasketSlider(false);
+      router.push("/menu/cadeaux");
+    },
+  });
+
   const closeGiftWarning = () => setShowMissingGiftDialog(false);
   const addGiftFromWarning = () => {
     setShowMissingGiftDialog(false);
@@ -157,17 +208,21 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
   };
   const continueWithoutGift = () => {
     setShowMissingGiftDialog(false);
-    handleNav(true);
+    if (currentSmartOfferId) {
+      dismissMissingGiftWarningForOffer(currentSmartOfferId);
+    }
+    handleNav(true, false);
   };
 
-  const handleNav = (skipGiftCheck = false) => {
+  const handleNav = (skipGiftCheck = false, skipSuggestionsCheck = false) => {
     if (!user) {
       setShowNoUserModal(true);
       return;
     }
-    // Garde-fou : cadeau débloqué mais pas ajouté → on prévient avant d'aller payer.
+    // Garde-fou : cadeau débloqué mais pas ajouté → on prévient avant d'aller payer (une seule fois par offre).
     if (
       skipGiftCheck !== true &&
+      !giftWarningAlreadyDismissed &&
       isSmartOfferGiftMissing({
         smartOffer,
         basketItems: basket.items,
@@ -176,6 +231,16 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
       })
     ) {
       setShowMissingGiftDialog(true);
+      return;
+    }
+    if (
+      shouldOpenCartSuggestions({
+        skipSuggestionsCheck: skipSuggestionsCheck === true,
+        suggestionsCompleted,
+        suggestionsConfig,
+      })
+    ) {
+      openSuggestionsModal();
       return;
     }
     if (beginCheckoutSentRef.current) return;
@@ -263,6 +328,26 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
               </div>
             </div>
       )}
+      <CartCheckoutSuggestionsModal
+        visible={suggestionsModalVisible}
+        categories={suggestionsConfig.categories}
+        activeCategoryId={activeCategoryId}
+        basketItems={basket.items}
+        onSelectCategory={setActiveCategoryId}
+        onSelectItem={(item) => {
+          dismissSuggestionsModal();
+          setItemId(item.id);
+          setItemUID(null);
+          setItemLockedSize(null);
+          setShowItemModal(true);
+        }}
+        onDismiss={dismissSuggestionsModal}
+        onProceedToCheckout={() => {
+          completeSuggestionsModal();
+          handleNav(false, true);
+        }}
+      />
+      <SmartOfferGiftAddedModal {...autoGiftModalProps} />
       {showNoUserModal && (
         <NoUserModal
           showNoUserModal={showNoUserModal}
@@ -285,6 +370,10 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
           itemId={itemId}
           itemUID={itemUID}
           showMenuItemModal={showItemModal}
+          isSmartOfferFreeItem={Boolean(
+            (basket.items || []).find((entry) => entry?.uid === itemUID)
+              ?.isSmartOfferFreeItem,
+          )}
           lockedSize={itemLockedSize}
         />
       )}
@@ -292,7 +381,7 @@ const BasketSlider = ({ setShowBasketSlider, showBasketSlider }) => {
       <header className="flex items-center justify-between border-b border-[#ece5d9] bg-white px-5 py-4 md:px-7">
         <div>
           <p className="text-[10px] font-bold tracking-[.16em] text-[#9c9184]">VOTRE COMMANDE</p>
-          <h2 className="font-bebas-neue text-3xl leading-none">LE PANIER <span className="text-pr">({basket.size})</span></h2>
+          <h2 className="font-bebas-neue text-3xl leading-none text-[#1a1714]">LE PANIER <span className="text-pr">({basket.size})</span></h2>
         </div>
         <button
           aria-label="Fermer le panier"

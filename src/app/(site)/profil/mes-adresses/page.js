@@ -48,13 +48,15 @@ const Page = () => {
   return (
     <div className="md:mt-28 mt-20 bg-[#F3F4F6] md:px-14 px-4 pt-2 pb-20 min-h-screen ">
       <div className="flex items-center  gap-2 my-6">
-        <div
-          className="bg-black rounded-full h-8 w-8 md:h-10 md:w-10 flex justify-center items-center p-2 text-pr"
+        <button
+          type="button"
+          aria-label="Retour au profil"
+          className="bg-black rounded-full h-8 w-8 md:h-10 md:w-10 flex justify-center items-center p-2 text-pr cursor-pointer"
           onClick={() => router.replace("/profil")}
         >
           <FaArrowLeftLong />
-        </div>
-        <h1 className="text-2xl font-bold">Mes Addresses</h1>
+        </button>
+        <h1 className="text-2xl font-bold">Mes Adresses</h1>
       </div>
       {user.addresses.length === 0 ? (
         <p className="text-gray-500">

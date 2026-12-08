@@ -20,9 +20,30 @@ html { scroll-behavior: smooth; }
 
 @keyframes home-marquee { to { transform: translateX(-50%); } }
 @keyframes home-pulse { 50% { transform: scale(1.55); opacity: .45; } }
+@keyframes success-card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes success-badge-pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes success-ring-pulse {
+  0% { transform: scale(0.9); opacity: 0.45; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes success-check-draw {
+  0% { stroke-dashoffset: 32; }
+  100% { stroke-dashoffset: 0; }
+}
 
 .home-marquee-track { display: flex; width: max-content; white-space: nowrap; animation: home-marquee 50s linear infinite; }
 .home-pulse { animation: home-pulse 1.7s ease-in-out infinite; }
+.success-card-in { animation: success-card-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.success-badge-pop { animation: success-badge-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.success-ring-pulse { animation: success-ring-pulse 0.7s ease-out both; }
+.success-check-draw { stroke-dasharray: 32; stroke-dashoffset: 32; animation: success-check-draw 0.35s 0.12s ease-out forwards; }
 
 .home-section-eyebrow {
   color: #8e6200;
@@ -72,5 +93,13 @@ html { scroll-behavior: smooth; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-marquee-track, .home-pulse { animation: none; }
+  .home-marquee-track,
+  .home-pulse,
+  .success-card-in,
+  .success-badge-pop,
+  .success-ring-pulse,
+  .success-check-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }

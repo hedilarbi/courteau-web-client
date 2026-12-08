@@ -1,6 +1,12 @@
 "use client";
 import BackButton from "@/components/BackButton";
+import OrderLiveTrackingCard from "@/components/OrderLiveTrackingCard";
 import { getPersonalizedOfferBenefitLabel } from "@/utils/smartOfferDisplay";
+import {
+  getOrderStatusLabel,
+  getOrderStatusTextClass,
+  getPaymentMethodLabel,
+} from "@/domain/order/orderDisplayHelpers";
 import Spinner from "@/components/spinner/Spinner";
 import { useUser } from "@/context/UserContext";
 import { getOrder } from "@/services/UserServices";
@@ -49,45 +55,8 @@ const Page = () => {
     return null;
   }
 
-  const getStatusLabel = (status) =>
-    status === "Livreé" ? "Livrée" : status;
-
-  const statusStyles = (status) => {
-    switch (getStatusLabel(status)) {
-      case "Livrée":
-        return "text-green-400";
-      case "En cours":
-        return "text-yellow-400";
-      case "Annulé":
-        return "text-red-400";
-      case "En Livraison":
-        return "text-yellow-400";
-
-      case "Terminée":
-        return "text-green-400";
-      case "Ramassé":
-        return "text-green-400";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const getPaymentMethodLabel = (paymentMethod) => {
-    const normalizedPaymentMethod = String(paymentMethod || "")
-      .trim()
-      .toLowerCase();
-
-    switch (normalizedPaymentMethod) {
-      case "cash_at_counter":
-        return "Paiement au comptoir";
-      case "card":
-        return "Paiement en ligne";
-      case "subscription_free_item":
-        return "Article gratuit";
-      default:
-        return "Non disponible";
-    }
-  };
+  const getStatusLabel = getOrderStatusLabel;
+  const statusStyles = getOrderStatusTextClass;
 
   const toSafeNumber = (value, fallback = 0) => {
     const parsed = Number(value);
@@ -280,6 +249,7 @@ const Page = () => {
               {getStatusLabel(order.status)}
             </p>
           </div>
+          <OrderLiveTrackingCard order={order} />
           <div className="shadow-lg bg-white p-6 rounded-xl mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-pr-900">
               <div className="space-y-4">

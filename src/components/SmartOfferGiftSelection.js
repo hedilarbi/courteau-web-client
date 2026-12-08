@@ -53,11 +53,9 @@ export default function SmartOfferGiftSelection() {
     if (isSingleGift && !selectedSmartOfferGift) setSelectedOption(options[0]);
   }, [isSingleGift, selectedSmartOfferGift, options]);
 
-  const categoryName = String(
-    smartOffer?.targetCategory?.name ||
-      smartOffer?.freeItems?.[0]?.item?.category?.name ||
-      "cadeau",
-  ).toLowerCase();
+  const categoryName = smartOffer?.targetCategory?.name
+    ? String(smartOffer.targetCategory.name).toLowerCase()
+    : "cadeau";
 
   if (!smartOffer || !["free_item", "buy_one_get_one", "mystery_gift"].includes(smartOffer.offerType)) {
     return (

@@ -36,6 +36,12 @@ const toBasketOffer = (selection) => ({
   customization: {},
 });
 
+const toRewardExtraPrice = (selection) =>
+  (selection.toppings || []).reduce(
+    (sum, toppingId) => sum + contract.catalog.toppings[toppingId],
+    0,
+  );
+
 // Pourboire choisi dans TipsBlock : pourcentage proposé, ou « autre » avec un montant libre.
 const toTipState = (tip) => {
   if (tip?.percent) return { selectedTip: tip.percent, customTip: 0 };
@@ -47,7 +53,13 @@ const priceScenario = (scenario) => {
   const basket = contract.baskets[scenario.basket];
   const basketItems = (basket.items || []).map(toBasketItem);
   const basketOffers = (basket.offers || []).map(toBasketOffer);
-  const subTotal = [...basketItems, ...basketOffers].reduce((sum, line) => sum + line.price, 0);
+  const rewardsExtra = (basket.rewards || []).reduce(
+    (sum, selection) => sum + toRewardExtraPrice(selection),
+    0,
+  );
+  const subTotal =
+    [...basketItems, ...basketOffers].reduce((sum, line) => sum + line.price, 0) +
+    rewardsExtra;
   const promoCodeData = scenario.promoCode ? contract.promoCodes[scenario.promoCode] : null;
   const smartOffer = scenario.smartOffer ? contract.smartOffers[scenario.smartOffer] : null;
 

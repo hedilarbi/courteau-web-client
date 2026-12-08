@@ -2,11 +2,16 @@
 import BackButton from "@/components/BackButton";
 import Spinner from "@/components/spinner/Spinner";
 import { useUser } from "@/context/UserContext";
+import {
+  buildUpdateProfilePayload,
+  formatDobForInput,
+  validateProfileForm,
+} from "@/domain/profile/profileHelpers";
 import { updateUserInfo } from "@/services/UserServices";
 import React from "react";
 
 const Page = () => {
-  const { user, loading } = useUser();
+  const { user, loading, createUser } = useUser();
   const [form, setForm] = React.useState({
     name: "",
     email: "",
@@ -24,33 +29,12 @@ const Page = () => {
 
         email: user.email || "",
         phone: user.phone_number || "",
-        dob: user.date_of_birth
-          ? new Date(user.date_of_birth).toISOString().split("T")[0]
-          : "",
+        dob: formatDobForInput(user.date_of_birth),
       });
     }
   }, [user]);
 
-  const validate = (values) => {
-    const e = {};
-    if (!values.name.trim()) e.name = "Le prénom est requis.";
-
-    if (!values.dob) e.dob = "La date de naissance est requise.";
-    if (!values.email.trim()) {
-      e.email = "L'email est requis.";
-    } else {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!re.test(values.email)) e.email = "Format d'email invalide.";
-    }
-    if (!values.phone.trim()) {
-      e.phone = "Le numéro de téléphone est requis.";
-    } else {
-      const phoneRe = /^\+?\d{6,15}$/;
-      if (!phoneRe.test(values.phone))
-        e.phone = "Numéro invalide (6-15 chiffres, + optionnel).";
-    }
-    return e;
-  };
+  const validate = (values) => validateProfileForm(values);
 
   const handleChange = (e) => {
     setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
@@ -69,9 +53,12 @@ const Page = () => {
     setErrors({});
     setSuccess("");
     try {
-      // Remplacez l'URL par votre endpoint réel si nécessaire
-      const response = await updateUserInfo(user._id, form.name, form.email);
+      const payload = buildUpdateProfilePayload(form);
+      const response = await updateUserInfo(user._id, payload);
       if (response.status) {
+        if (response.data) {
+          createUser(response.data);
+        }
         setSuccess("Profil enregistré avec succès.");
       } else if (response.error === "EMAIL_TAKEN") {
         setErrors({ email: "Cette adresse courriel est déjà utilisée." });
@@ -146,16 +133,14 @@ const Page = () => {
             <input
               name="phone"
               value={form.phone}
-              //onChange={handleChange}
               disabled={true}
-              placeholder="+33123456789"
-              className={`w-full px-3 py-2 border rounded bg-white ${
-                errors.phone ? "border-red-500" : "border-gray-300"
-              }`}
+              readOnly
+              placeholder="+18195550101"
+              className="w-full px-3 py-2 border rounded border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed"
             />
-            {errors.phone && (
-              <p className="text-red-600 text-sm mt-1">{errors.phone}</p>
-            )}
+            <p className="text-xs text-gray-500 mt-1">
+              Numéro vérifié par SMS (non modifiable ici).
+            </p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">
@@ -163,10 +148,10 @@ const Page = () => {
             </label>
             <input
               type="date"
-              name="date_of_birth"
+              name="dob"
               value={form.dob}
-              disabled={true}
-              //onChange={handleChange}
+              onChange={handleChange}
+              max={new Date().toISOString().split("T")[0]}
               className={`w-full px-3 py-2 border rounded bg-white ${
                 errors.dob ? "border-red-500" : "border-gray-300"
               }`}
