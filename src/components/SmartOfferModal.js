@@ -1,31 +1,44 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AiOutlineClockCircle, AiOutlineCloseCircle } from "react-icons/ai";
 import { useUser } from "@/context/UserContext";
 import { useSmartOffer } from "@/context/SmartOfferContext";
+import { useHomeModalsQueue } from "@/context/HomeModalsQueueContext";
 import { logOfferEvent } from "@/services/PersonalizedOffersServices";
 import useOfferCountdown from "@/hooks/useOfferCountdown";
 import {
   SINGLE_ORDER_TEXT,
+  getDurationPassText,
   getExcludedCategoriesText,
+  isDurationPassOffer,
   isSingleOrderOffer,
 } from "@/utils/smartOfferDisplay";
 
 export default function SmartOfferModal() {
   const { user } = useUser();
   const { smartOffer, expiredOffer, showSmartOfferModal, setShowSmartOfferModal } = useSmartOffer();
+  const { activeModalType, registerCandidate, markDismissed } = useHomeModalsQueue();
   const router = useRouter();
   const displayedOffer = smartOffer || expiredOffer;
   const countdown = useOfferCountdown(smartOffer?.validUntil);
   const isExpired = Boolean(displayedOffer) && (!smartOffer || countdown.expired);
+  const isEligible = Boolean(showSmartOfferModal && displayedOffer);
 
-  if (!showSmartOfferModal || !displayedOffer) return null;
+  useEffect(() => {
+    registerCandidate("personalized_offer", isEligible);
+  }, [isEligible, registerCandidate]);
+
+  if (!isEligible || activeModalType !== "personalized_offer") return null;
 
   const userId = user?._id || user?.id;
   const excludedText = getExcludedCategoriesText(displayedOffer);
-  const close = () => setShowSmartOfferModal(false);
+  const close = () => {
+    setShowSmartOfferModal(false);
+    registerCandidate("personalized_offer", false);
+    markDismissed("personalized_offer");
+  };
   const handleOrder = () => {
     if (userId && smartOffer?._id) logOfferEvent(smartOffer._id, userId, "clicked").catch(() => {});
     close();
@@ -59,8 +72,12 @@ export default function SmartOfferModal() {
         {displayedOffer.notificationBody && (
           <p className="text-white text-base leading-relaxed mt-2">{displayedOffer.notificationBody}</p>
         )}
-        {isSingleOrderOffer(displayedOffer) && (
-          <p className="text-white font-bold text-sm mt-3">{SINGLE_ORDER_TEXT}</p>
+        {isDurationPassOffer(displayedOffer) ? (
+          <p className="text-[#FDE68A] font-bold text-sm mt-3">{getDurationPassText(displayedOffer)}</p>
+        ) : (
+          isSingleOrderOffer(displayedOffer) && (
+            <p className="text-white font-bold text-sm mt-3">{SINGLE_ORDER_TEXT}</p>
+          )
         )}
         {excludedText && <p className="text-red-300 text-sm mt-2">{excludedText}</p>}
 

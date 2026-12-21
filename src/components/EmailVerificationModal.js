@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import OTPInput from "react-otp-input";
 import { MdCheck, MdClose, MdOutlineMarkEmailRead } from "react-icons/md";
 import { useUser } from "@/context/UserContext";
-import { useSmartOffer } from "@/context/SmartOfferContext";
+import { useHomeModalsQueue } from "@/context/HomeModalsQueueContext";
 import { getToken } from "@/app/actions";
 import {
   sendEmailVerificationCode,
@@ -57,7 +57,8 @@ const rememberDismissal = () => {
 
 export default function EmailVerificationModal() {
   const { user, updateUser } = useUser();
-  const { showSmartOfferModal } = useSmartOffer();
+  const { activeModalType, registerCandidate, markDismissed } =
+    useHomeModalsQueue();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState("email");
   const [email, setEmail] = useState("");
@@ -75,10 +76,14 @@ export default function EmailVerificationModal() {
     user?.is_profile_setup !== false &&
     user?.emailVerified === false &&
     !user?.isBanned;
+  const shouldQueue = isEligible && !isDismissedThisSession();
 
-  // Laisse d'abord passer la popup d'offre personnalisée du chargement.
   useEffect(() => {
-    if (open || !isEligible || showSmartOfferModal || isDismissedThisSession()) {
+    registerCandidate("email_verification", shouldQueue);
+  }, [registerCandidate, shouldQueue]);
+
+  useEffect(() => {
+    if (open || !shouldQueue || activeModalType !== "email_verification") {
       return;
     }
     const timer = setTimeout(() => {
@@ -86,9 +91,9 @@ export default function EmailVerificationModal() {
       setStep("email");
       setError("");
       setOpen(true);
-    }, 1500);
+    }, 800);
     return () => clearTimeout(timer);
-  }, [open, isEligible, showSmartOfferModal, user?.email]);
+  }, [activeModalType, open, shouldQueue, user?.email]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -166,6 +171,8 @@ export default function EmailVerificationModal() {
       rememberDismissal();
     }
     setOpen(false);
+    registerCandidate("email_verification", false);
+    markDismissed("email_verification");
   };
 
   useEffect(() => {

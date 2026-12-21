@@ -13,23 +13,30 @@ import {
   roundMoney,
   toSafeNumber,
 } from "@/utils/promoCodeHelpers";
+import { promoCodeExcludesSmartOffer } from "@/domain/cart/discountExclusivityPolicy";
+import {
+  hasChosenFreeItemLine,
+  isChosenFreeItemLine,
+  isGiftOfferType,
+} from "@/domain/cart/orderBenefitChoicePolicy";
 
 export const calculateSmartOfferDiscount = ({ smartOffer, smartOfferActivated, subTotal, basketItems }) => {
   if (!smartOfferActivated || !smartOffer) return 0;
   return getSmartOfferConditionStatus({ smartOffer, basketItems, subTotal }).discountAmount;
 };
 
-// Un code promo remplace l'offre personnalisée : son cadeau sort de la commande (prix et ligne),
-// comme dans l'app et au serveur. Sinon le client cumulerait le cadeau et le code.
+// Cadeaux d'avantages au choix du panier (prix = suppléments seuls) : ils sortent de la
+// commande lorsqu'un code promo triomphe (ADR 0016) ; anniversaire, Club, bundles et points restent.
 export const sumSmartOfferGifts = (basketItems = []) =>
   basketItems.reduce(
-    (sum, item) => (item?.isSmartOfferFreeItem ? sum + toSafeNumber(item.price, 0) : sum),
+    (sum, item) => (isChosenFreeItemLine(item) ? sum + toSafeNumber(item.price, 0) : sum),
     0
   );
 
-export const getOrderedBasketItems = ({ basketItems = [], promoCodeApplied }) =>
-  promoCodeApplied
-    ? basketItems.filter((item) => !item?.isSmartOfferFreeItem)
+// Les cadeaux d'avantages au choix sortent de la commande lorsqu'ils sont écartés par le code promo.
+export const getOrderedBasketItems = ({ basketItems = [], excludeSmartOfferGifts }) =>
+  excludeSmartOfferGifts
+    ? basketItems.filter((item) => !isChosenFreeItemLine(item))
     : basketItems;
 
 export const calculateDiscountedSubtotal = ({
@@ -58,13 +65,22 @@ export const calculateDiscountedSubtotal = ({
     return roundMoney(Math.max(0, nextSubtotal - discountAmount), 0);
   }
 
+  // Un article gratuit au choix (ligne offerte ou offre cadeau appliquée) remplace la remise
+  // 1re commande ; le rabais Club, lui, reste (ADR 0016 du serveur).
+  const giftOfferApplied = Boolean(
+    smartOfferActivated && smartOffer && isGiftOfferType(smartOffer.offerType)
+  );
   const shouldApplyFirstOrderDiscount =
-    firstOrderDiscountAllowed && !shouldApplyPromoCode;
+    firstOrderDiscountAllowed &&
+    !shouldApplyPromoCode &&
+    !hasChosenFreeItemLine(basketItems) &&
+    !giftOfferApplied;
 
   if (shouldApplyFirstOrderDiscount) {
     nextSubtotal *= 0.8;
   } else if (shouldApplyPromoCode) {
-    nextSubtotal = Math.max(0, nextSubtotal - sumSmartOfferGifts(basketItems));
+    // Le code ne remise jamais un cadeau d'offre personnalisée (hors assiette), mais les
+    // suppléments payants de ce cadeau restent dus : le cadeau se cumule avec le code.
     const eligibleSubtotal = calculatePromoEligibleSubtotalForBasket({
       basketItems,
       basketOffers,
@@ -129,6 +145,7 @@ export const isSmartOfferApplicable = ({
   deliveryMode,
   deliveryFeeWithoutOffer,
   cashbackThresholdBase,
+  clubDiscountPercent = 0,
 }) =>
   Boolean(
     selected &&
@@ -139,6 +156,7 @@ export const isSmartOfferApplicable = ({
         deliveryMode,
         deliveryFeeWithoutOffer,
         cashbackThresholdBase,
+        clubDiscountPercent,
       }) &&
       (smartOffer?.offerType === "loyalty_points"
         ? toSafeNumber(smartOffer?.bonusPoints, 0) > 0
@@ -225,12 +243,10 @@ export const computeCheckoutPricing = ({
   const subscriptionActive = isUserSubscriptionActive(user, now);
   const firstOrderDiscountAllowed = !user?.firstOrderDiscountApplied;
   const promoCodeApplied = Boolean(promoCodeIsValid && promoCodeData);
-  const deliveryFeeWithoutOffer =
-    deliveryMode === "delivery" && !subscriptionActive
-      ? toSafeNumber(restaurantDeliveryFee, 0)
-      : 0;
+  const promoBlocksSmartOffer = promoCodeApplied && promoCodeExcludesSmartOffer(smartOffer);
+  const deliveryFeeWithoutOffer = deliveryMode === "delivery" && !subscriptionActive ? toSafeNumber(restaurantDeliveryFee, 0) : 0;
   const smartOfferAppliedToOrder = isSmartOfferApplicable({
-    selected: Boolean(smartOfferActivated && smartOffer && !promoCodeApplied),
+    selected: Boolean(smartOfferActivated && smartOffer && !promoBlocksSmartOffer),
     smartOffer,
     basketItems,
     subTotal,
@@ -242,6 +258,7 @@ export const computeCheckoutPricing = ({
       subscriptionActive,
       promoCodeApplied,
     }),
+    clubDiscountPercent: subscriptionActive ? SUBSCRIPTION_DISCOUNT_PERCENT : 0,
   });
   const effectiveDeliveryFee = getEffectiveDeliveryFee({
     deliveryMode,

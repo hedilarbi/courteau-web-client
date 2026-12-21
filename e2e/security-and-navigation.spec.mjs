@@ -14,6 +14,12 @@ test.describe("courteau-web-client — sécurité SSR, validation API et navigat
     expect(anonComplete.status()).toBe(307);
     expect(anonComplete.headers()["location"]).toMatch(/\/connexion$/);
 
+    const anonBundles = await request.get("/profil/mes-bundles", {
+      maxRedirects: 0,
+    });
+    expect(anonBundles.status()).toBe(307);
+    expect(anonBundles.headers()["location"]).toMatch(/\/connexion$/);
+
     const algNoneToken = "eyJhbGciOiJub25lIn0.eyJpZCI6IjEifQ.";
     const forgedRes = await request.get("/profil", {
       headers: { cookie: `token=${algNoneToken}` },
@@ -50,6 +56,23 @@ test.describe("courteau-web-client — sécurité SSR, validation API et navigat
     await expect(
       page.getByRole("heading", { level: 1, name: /Termes et Conditions/i }),
     ).toBeVisible();
+
+    await page.goto("/avantages");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Avantages/i }),
+    ).toBeVisible();
+
+    await page.goto("/bundles");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Bundles/i }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/\bHT\b/);
+
+    await page.goto("/gamification");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Roues/i }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/Cadeaux & chances/);
 
     await page.goto("/connexion");
     await expect(

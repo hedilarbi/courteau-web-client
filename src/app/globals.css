@@ -37,6 +37,28 @@ html { scroll-behavior: smooth; }
   0% { stroke-dashoffset: 32; }
   100% { stroke-dashoffset: 0; }
 }
+@keyframes wheel-modal-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes wheel-emblem-pop {
+  0% { opacity: 0; transform: scale(0.55) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes wheel-halo-ring {
+  0% { transform: scale(0.8); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes wheel-spark-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1) rotate(var(--rot, 45deg)); }
+}
+@keyframes wheel-jackpot-shimmer {
+  0% { transform: translateX(-140%) rotate(18deg); }
+  100% { transform: translateX(240%) rotate(18deg); }
+}
 
 .home-marquee-track { display: flex; width: max-content; white-space: nowrap; animation: home-marquee 50s linear infinite; }
 .home-pulse { animation: home-pulse 1.7s ease-in-out infinite; }
@@ -44,6 +66,11 @@ html { scroll-behavior: smooth; }
 .success-badge-pop { animation: success-badge-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .success-ring-pulse { animation: success-ring-pulse 0.7s ease-out both; }
 .success-check-draw { stroke-dasharray: 32; stroke-dashoffset: 32; animation: success-check-draw 0.35s 0.12s ease-out forwards; }
+.wheel-modal-in { animation: wheel-modal-in 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.wheel-emblem-pop { animation: wheel-emblem-pop 0.48s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.wheel-halo-ring { animation: wheel-halo-ring 0.95s ease-out both; }
+.wheel-spark-burst { animation: wheel-spark-burst 0.95s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.wheel-jackpot-shimmer { animation: wheel-jackpot-shimmer 1.9s ease-in-out 0.15s infinite; }
 
 .home-section-eyebrow {
   color: #8e6200;
@@ -98,7 +125,12 @@ html { scroll-behavior: smooth; }
   .success-card-in,
   .success-badge-pop,
   .success-ring-pulse,
-  .success-check-draw {
+  .success-check-draw,
+  .wheel-modal-in,
+  .wheel-emblem-pop,
+  .wheel-halo-ring,
+  .wheel-spark-burst,
+  .wheel-jackpot-shimmer {
     animation: none;
     stroke-dashoffset: 0;
   }

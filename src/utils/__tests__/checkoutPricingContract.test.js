@@ -4,7 +4,12 @@
 import contract from "../__fixtures__/checkout-pricing-contract.json";
 import { computeCheckoutPricing } from "@/utils/checkoutPricing";
 
-const FREE_ITEM_FLAGS = ["isSubscriptionFreeItem", "isBirthdayFreeItem", "isSmartOfferFreeItem"];
+const FREE_ITEM_FLAGS = [
+  "isSubscriptionFreeItem",
+  "isBirthdayFreeItem",
+  "isSmartOfferFreeItem",
+  "isBundleItem",
+];
 
 // Article tel que MenuItemModal l'ajoute au panier : un article offert ne coûte que ses suppléments.
 const toBasketItem = (selection, index) => {
@@ -49,9 +54,16 @@ const toTipState = (tip) => {
   return { selectedTip: null, customTip: 0 };
 };
 
+// Un seul avantage au choix (ADR 0016 du serveur) : le code promo écarte l'offre et son cadeau.
+const isOfferDroppedByPromoCode = (scenario) =>
+  Boolean(scenario.promoCode && scenario.smartOffer);
+
 const priceScenario = (scenario) => {
   const basket = contract.baskets[scenario.basket];
-  const basketItems = (basket.items || []).map(toBasketItem);
+  const dropOffer = isOfferDroppedByPromoCode(scenario);
+  const basketItems = (basket.items || [])
+    .filter((selection) => !(dropOffer && selection.isSmartOfferFreeItem))
+    .map(toBasketItem);
   const basketOffers = (basket.offers || []).map(toBasketOffer);
   const rewardsExtra = (basket.rewards || []).reduce(
     (sum, selection) => sum + toRewardExtraPrice(selection),
@@ -61,7 +73,8 @@ const priceScenario = (scenario) => {
     [...basketItems, ...basketOffers].reduce((sum, line) => sum + line.price, 0) +
     rewardsExtra;
   const promoCodeData = scenario.promoCode ? contract.promoCodes[scenario.promoCode] : null;
-  const smartOffer = scenario.smartOffer ? contract.smartOffers[scenario.smartOffer] : null;
+  const smartOffer =
+    scenario.smartOffer && !dropOffer ? contract.smartOffers[scenario.smartOffer] : null;
 
   return computeCheckoutPricing({
     user: contract.users[scenario.user],

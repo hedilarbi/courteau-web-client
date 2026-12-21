@@ -289,6 +289,80 @@
           ]
         }
       ]
+    },
+    "bundlePoutineAvecPizza": {
+      "items": [
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": [],
+          "isBundleItem": true
+        },
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        }
+      ]
+    },
+    "bundlePoutineAvecPizzaEtFrites": {
+      "items": [
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": [],
+          "isBundleItem": true
+        },
+        {
+          "menuItem": "pizza",
+          "size": "Grand",
+          "toppings": [
+            "bacon"
+          ]
+        },
+        {
+          "menuItem": "frites",
+          "size": "Moyen",
+          "toppings": []
+        }
+      ]
+    },
+    "bundlePizzaEtPoutinePayante": {
+      "items": [
+        {
+          "menuItem": "pizza",
+          "size": "Moyen",
+          "toppings": [],
+          "isBundleItem": true
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        }
+      ]
+    },
+    "avecPizzaEtBogoCadeau": {
+      "items": [
+        {
+          "menuItem": "pizza",
+          "size": "Moyen",
+          "toppings": []
+        },
+        {
+          "menuItem": "poutine",
+          "size": "Moyen",
+          "toppings": []
+        },
+        {
+          "menuItem": "frites",
+          "size": "Moyen",
+          "toppings": [],
+          "isSmartOfferFreeItem": true
+        }
+      ]
     }
   },
   "promoCodes": {
@@ -709,7 +783,7 @@
       }
     },
     {
-      "name": "offre cadeau : frites offertes, l'offre remplace les 20 % de la 1re commande",
+      "name": "offre cadeau : frites offertes, la 1re commande perd ses 20 % (un seul avantage au choix)",
       "user": "nouveau",
       "deliveryMode": "pickup",
       "basket": "avecCadeau",
@@ -726,7 +800,7 @@
       }
     },
     {
-      "name": "offre cadeau et code promo : le code s'applique, le cadeau et ses suppléments sortent de la commande",
+      "name": "offre cadeau et code promo : le code écarte l'offre et son cadeau",
       "user": "regulier",
       "deliveryMode": "pickup",
       "basket": "avecCadeauGarni",
@@ -880,7 +954,7 @@
       }
     },
     {
-      "name": "cadeau mystère au-dessus du seuil : pas de remise immédiate, remplace les 20 %",
+      "name": "cadeau mystère au-dessus du seuil : cadeau, la 1re commande perd ses 20 %",
       "user": "nouveau",
       "deliveryMode": "pickup",
       "basket": "standard",
@@ -969,20 +1043,20 @@
       }
     },
     {
-      "name": "abonné + offre article gratuit : cadeau appliqué, remplace -15 %, livraison offerte",
+      "name": "abonné + offre article gratuit : cadeau, -15 % conservé, livraison offerte",
       "user": "abonne",
       "deliveryMode": "delivery",
       "basket": "avecCadeau",
       "smartOffer": "fritesOffertes",
       "expected": {
         "subTotal": 30.5,
-        "discountedSubtotal": 30.5,
+        "discountedSubtotal": 25.93,
         "deliveryFee": 0,
         "tip": 0,
-        "tps": 1.53,
-        "tvq": 3.04,
+        "tps": 1.3,
+        "tvq": 2.59,
         "referralDiscountApplied": 0,
-        "total": 35.07
+        "total": 29.82
       }
     },
     {
@@ -1135,6 +1209,145 @@
         "tvq": 2.04,
         "referralDiscountApplied": 0,
         "total": 23.56
+      }
+    },
+    {
+      "name": "bundle seuil perdu : poutine en bundle abaisse le sous-total sous 25 $, bonus 5 $ non appliqué",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "bundlePoutineAvecPizza",
+      "smartOffer": "bonus5DesVingtCinq",
+      "expected": {
+        "subTotal": 20.5,
+        "discountedSubtotal": 20.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.02,
+        "tvq": 2.04,
+        "referralDiscountApplied": 0,
+        "total": 23.56
+      }
+    },
+    {
+      "name": "bundle seuil maintenu : sous-total payant >= 25 $ avec bundle débloque le bonus 5 $",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "bundlePoutineAvecPizzaEtFrites",
+      "smartOffer": "bonus5DesVingtCinq",
+      "expected": {
+        "subTotal": 25.5,
+        "discountedSubtotal": 20.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.02,
+        "tvq": 2.04,
+        "referralDiscountApplied": 0,
+        "total": 23.56
+      }
+    },
+    {
+      "name": "bundle + offre rabais produit sur article à 0 $ : offre non appliquée, -15 % abonné conservé",
+      "user": "abonne",
+      "deliveryMode": "pickup",
+      "basket": "bundlePizzaEtPoutinePayante",
+      "smartOffer": "pizza3Dollars",
+      "expected": {
+        "subTotal": 10,
+        "discountedSubtotal": 8.5,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.43,
+        "tvq": 0.85,
+        "referralDiscountApplied": 0,
+        "total": 9.78
+      }
+    },
+    {
+      "name": "bundle + code promo 10 % : rabais calculé uniquement sur les articles payants",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "bundlePoutineAvecPizza",
+      "promoCode": "dixPourcentSansBoissons",
+      "expected": {
+        "subTotal": 20.5,
+        "discountedSubtotal": 18.45,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.92,
+        "tvq": 1.84,
+        "referralDiscountApplied": 0,
+        "total": 21.21
+      }
+    },
+    {
+      "name": "code promo 10 % et cadeau mystère : le code écarte le cadeau mystère",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "standard",
+      "smartOffer": "mystere",
+      "promoCode": "dixPourcentSansBoissons",
+      "expected": {
+        "subTotal": 30.5,
+        "discountedSubtotal": 27.45,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.37,
+        "tvq": 2.74,
+        "referralDiscountApplied": 0,
+        "total": 31.56
+      }
+    },
+    {
+      "name": "code promo 5 $ et BOGO débloqué : le code écarte l'offre et l'article offert",
+      "user": "regulier",
+      "deliveryMode": "pickup",
+      "basket": "avecPizzaEtBogoCadeau",
+      "smartOffer": "bogoPizzaFrites",
+      "promoCode": "cinqDollars",
+      "expected": {
+        "subTotal": 24,
+        "discountedSubtotal": 19,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 0.95,
+        "tvq": 1.9,
+        "referralDiscountApplied": 0,
+        "total": 21.85
+      }
+    },
+    {
+      "name": "abonné + BOGO débloqué : article offert, -15 % conservé, livraison offerte",
+      "user": "abonne",
+      "deliveryMode": "delivery",
+      "basket": "avecPizzaEtBogoCadeau",
+      "smartOffer": "bogoPizzaFrites",
+      "expected": {
+        "subTotal": 24,
+        "discountedSubtotal": 20.4,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 1.02,
+        "tvq": 2.03,
+        "referralDiscountApplied": 0,
+        "total": 23.45
+      }
+    },
+    {
+      "name": "1re commande + offre rabais 15 % et code promo : seul le code s'applique",
+      "user": "nouveau",
+      "deliveryMode": "pickup",
+      "basket": "avecBoissonEtCombo",
+      "smartOffer": "rabais15SansBoissons",
+      "promoCode": "cinqDollars",
+      "expected": {
+        "subTotal": 63,
+        "discountedSubtotal": 58,
+        "deliveryFee": 0,
+        "tip": 0,
+        "tps": 2.9,
+        "tvq": 5.79,
+        "referralDiscountApplied": 0,
+        "total": 66.69
       }
     }
   ]

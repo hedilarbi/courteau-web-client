@@ -6,6 +6,14 @@ const getAuthHeaders = async () => {
   const token = await getToken();
   return token?.value ? { Authorization: `Bearer ${token.value}` } : {};
 };
+const extractReadableErrorMessage = (rawError, fallback) => {
+  if (typeof rawError === "string" && rawError.trim()) return rawError;
+  if (rawError && typeof rawError === "object") {
+    const nested = rawError.raw?.message || rawError.message;
+    if (typeof nested === "string" && nested.trim()) return nested;
+  }
+  return fallback;
+};
 
 // phoneVerificationToken : preuve renvoyée par /auth/otp/check, exigée par le serveur.
 // En cas d'échec, error vaut le code du serveur (PHONE_VERIFICATION_USED…), ou
@@ -469,80 +477,19 @@ const createOrder = async (order) => {
   } catch (error) {
     return {
       status: false,
-      message: error?.response?.data?.message || error.message,
+      message: extractReadableErrorMessage(
+        error?.response?.data?.message || error?.response?.data?.error,
+        error?.message || "Erreur lors de la création de la commande.",
+      ),
     };
   }
 };
-const createZeroTotalSubscriptionOrder = async (order) => {
+// Commande à 0 $ : une seule route, le serveur vérifie que tout est offert (ADR 0015).
+const createZeroTotalOrder = async (order) => {
   try {
-    let createOrderResponse = await axios.post(
-      `${API_URL}/orders/create/subscription-zero-total`,
-      {
-        order,
-      },
-      {
-        timeout: 15000,
-        headers: await getAuthHeaders(),
-      }
-    );
-    if (createOrderResponse.status === 201) {
-      return {
-        status: true,
-        message: "order data",
-        data: createOrderResponse.data,
-      };
-    } else {
-      return {
-        status: false,
-        message: "didn't found",
-      };
-    }
-  } catch (error) {
-    return {
-      status: false,
-      message: error?.response?.data?.message || error.message,
-    };
-  }
-};
-const createZeroTotalReferralOrder = async (order) => {
-  try {
-    let createOrderResponse = await axios.post(
-      `${API_URL}/orders/create/referral-zero-total`,
-      {
-        order,
-      },
-      {
-        timeout: 15000,
-        headers: await getAuthHeaders(),
-      }
-    );
-    if (createOrderResponse.status === 201) {
-      return {
-        status: true,
-        message: "order data",
-        data: createOrderResponse.data,
-      };
-    } else {
-      return {
-        status: false,
-        message: "didn't found",
-      };
-    }
-  } catch (error) {
-    return {
-      status: false,
-      message: error?.response?.data?.message || error.message,
-    };
-  }
-};
-
-const createZeroTotalPromoOrder = async (order) => {
-  try {
-    let response = await axios.post(
-      `${API_URL}/orders/create/promo-zero-total`,
-      {
-        order: order,
-      },
+    const response = await axios.post(
+      `${API_URL}/orders/create/zero-total`,
+      { order },
       { headers: await getAuthHeaders() },
     );
     return {
@@ -551,17 +498,13 @@ const createZeroTotalPromoOrder = async (order) => {
       data: response.data,
     };
   } catch (err) {
-    if (err.response) {
-      return {
-        status: false,
-        message: err.response.data.message,
-      };
-    } else {
-      return {
-        status: false,
-        message: "An error occurred while creating order.",
-      };
-    }
+    return {
+      status: false,
+      message: extractReadableErrorMessage(
+        err?.response?.data?.message || err?.response?.data?.error,
+        err?.message || "An error occurred while creating the order.",
+      ),
+    };
   }
 };
 
@@ -720,7 +663,10 @@ const getPaymentIntentClientSecret = async (
         message = code;
       }
     } else {
-      message = error?.response?.data?.error;
+      message = extractReadableErrorMessage(
+        error?.response?.data?.error,
+        error?.message || "Une erreur s'est produite. Veuillez réessayer.",
+      );
     }
 
     return {
@@ -746,10 +692,10 @@ const createPlatformPaymentIntent = async (
   } catch (error) {
     return {
       status: false,
-      message:
-        error?.response?.data?.error ||
-        error?.message ||
-        "Impossible de préparer le paiement express.",
+      message: extractReadableErrorMessage(
+        error?.response?.data?.error,
+        error?.message || "Impossible de préparer le paiement express.",
+      ),
     };
   }
 };
@@ -778,7 +724,10 @@ const catchError = async (userId, error, source) => {
   } catch (error) {
     return {
       status: false,
-      message: error.response.data.error,
+      message: extractReadableErrorMessage(
+        error?.response?.data?.error,
+        error?.message || "Une erreur s'est produite.",
+      ),
     };
   }
 };
@@ -808,7 +757,10 @@ const confirmPaiment = async (paymentIntentId) => {
   } catch (error) {
     return {
       status: false,
-      message: error.response.data.error,
+      message: extractReadableErrorMessage(
+        error?.response?.data?.error,
+        error?.message || "Une erreur s'est produite.",
+      ),
     };
   }
 };
@@ -839,10 +791,12 @@ const cancelPaymentIntent = async (paymentIntentId) => {
   } catch (error) {
     return {
       status: false,
-      message:
-        error?.response?.data?.error ||
-        error?.message ||
-        "Erreur lors de l'annulation du paiement.",
+      code: error?.response?.data?.code || null,
+      orderId: error?.response?.data?.orderId || null,
+      message: extractReadableErrorMessage(
+        error?.response?.data?.error,
+        error?.message || "Erreur lors de l'annulation du paiement.",
+      ),
     };
   }
 };
@@ -869,9 +823,7 @@ export {
   createPlatformPaymentIntent,
   catchError,
   createOrder,
-  createZeroTotalSubscriptionOrder,
-  createZeroTotalReferralOrder,
-  createZeroTotalPromoOrder,
+  createZeroTotalOrder,
   confirmPaiment,
   cancelPaymentIntent,
   sendEmailVerificationCode,

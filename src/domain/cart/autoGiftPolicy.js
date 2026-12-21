@@ -70,6 +70,15 @@ export function resolvePopulatedGiftOptions(smartOffer) {
   return fallback ? [fallback] : [];
 }
 
+const FREE_BENEFIT_FLAGS = [
+  "isSmartOfferFreeItem",
+  "isSubscriptionFreeItem",
+  "isBirthdayFreeItem",
+  "isBundleItem",
+  "isGlobalOfferFreeItem",
+  "isGamificationFreeItem",
+];
+
 /**
  * Checks whether a single basket item is a paid BOGO trigger match.
  * @param {unknown} entry
@@ -79,12 +88,7 @@ export function resolvePopulatedGiftOptions(smartOffer) {
  */
 function isPaidTriggerMatch(entry, triggerId, expectedSize) {
   const item = asRecord(entry);
-  if (!item) return false;
-  if (
-    item.isSmartOfferFreeItem ||
-    item.isSubscriptionFreeItem ||
-    item.isBirthdayFreeItem
-  ) {
+  if (!item || FREE_BENEFIT_FLAGS.some((flag) => Boolean(item[flag]))) {
     return false;
   }
   const itemId = readId(item.id || item.item || item._id);

@@ -1,5 +1,6 @@
 import { verifyPromoCode } from "@/services/FoodServices";
 import React, { useState } from "react";
+import { translate } from "@/domain/i18n/messages";
 import {
   buildPromoExcludedItemsLabel,
   calculatePromoEligibleSubtotalForBasket,
@@ -20,30 +21,28 @@ const PromoCodeBlock = ({
   subTotal,
   promoCodeError,
   setPromoCodeError,
-  // Offre personnalisée active : le code promo la suspend. On demande au client de choisir.
-  activeSmartOffer = null,
-  onPromoReplacesSmartOffer,
+  // Avantage au choix actif (offre, gain de roue ou de tirage, offre globale) : le code promo
+  // l'écarte (ADR 0016 du serveur). On demande au client de confirmer.
+  activeBenefit = null,
+  onPromoReplacesActiveBenefit,
 }) => {
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [pendingPromo, setPendingPromo] = useState(null);
-  const smartOfferHasGift = (basketItems || []).some((item) => item?.isSmartOfferFreeItem);
-  const smartOfferLabel = String(
-    activeSmartOffer?.notificationBody || activeSmartOffer?.notificationTitle || ""
-  ).trim();
+  const activeBenefitLabel = String(activeBenefit?.label || "").trim();
 
   const applyPromo = (promo) => {
     setPromoCodeIsValid(true);
     setPromoCodeData(promo);
   };
-  const keepSmartOffer = () => {
+  const keepActiveBenefit = () => {
     setPendingPromo(null);
     setCode("");
   };
-  const usePromoInsteadOfOffer = () => {
+  const usePromoInsteadOfBenefit = () => {
     const promo = pendingPromo;
     setPendingPromo(null);
-    if (onPromoReplacesSmartOffer) onPromoReplacesSmartOffer();
+    if (onPromoReplacesActiveBenefit) onPromoReplacesActiveBenefit();
     applyPromo(promo);
   };
   const promoExcludedItemsLabel = buildPromoExcludedItemsLabel(
@@ -95,7 +94,7 @@ const PromoCodeBlock = ({
         }
 
         // Beaucoup de clients ne voyaient pas le bandeau « offre suspendue » : choix explicite.
-        if (activeSmartOffer) {
+        if (activeBenefit) {
           setPendingPromo(response.data);
           return;
         }
@@ -124,36 +123,34 @@ const PromoCodeBlock = ({
             className="w-full max-w-md rounded-2xl border-4 border-red-500 bg-white p-6 shadow-2xl"
           >
             <p id="promo-offer-warning-title" className="font-inter text-xl font-extrabold text-red-600">
-              ⚠️ Votre offre personnalisée sera perdue
+              ⚠️ {translate("checkout.promoReplacesBenefit.title")}
             </p>
             <div id="promo-offer-warning-body" className="mt-3 space-y-3 font-inter text-sm text-gray-700">
-              {smartOfferLabel ? (
-                <p className="rounded-lg bg-amber-50 p-3 font-semibold text-gray-900">« {smartOfferLabel} »</p>
+              {activeBenefitLabel ? (
+                <p className="rounded-lg bg-amber-50 p-3 font-semibold text-gray-900">« {activeBenefitLabel} »</p>
               ) : null}
+              <p>{translate("checkout.promoReplacesBenefit.notCumulative")}</p>
               <p>
-                Un code promo et une offre personnalisée <strong>ne se cumulent pas</strong>.
-              </p>
-              <p>
-                {smartOfferHasGift
-                  ? "Si vous utilisez ce code promo, votre article offert sera retiré de votre panier, et votre offre ne sera plus disponible après cette commande."
-                  : "Si vous utilisez ce code promo, votre offre ne s'appliquera pas à cette commande et ne sera plus disponible après."}
+                {activeBenefit?.hasGift
+                  ? translate("checkout.promoReplacesBenefit.detailWithGift")
+                  : translate("checkout.promoReplacesBenefit.detail")}
               </p>
             </div>
             <div className="mt-6 space-y-2">
               <button
                 type="button"
                 autoFocus
-                onClick={keepSmartOffer}
+                onClick={keepActiveBenefit}
                 className="w-full cursor-pointer rounded-lg bg-[#F7A600] py-3 font-inter text-sm font-bold text-[#111827]"
               >
-                Garder mon offre
+                {translate("checkout.promoReplacesBenefit.keep")}
               </button>
               <button
                 type="button"
-                onClick={usePromoInsteadOfOffer}
+                onClick={usePromoInsteadOfBenefit}
                 className="w-full cursor-pointer rounded-lg border-2 border-red-500 py-3 font-inter text-sm font-bold text-red-600"
               >
-                Utiliser le code promo
+                {translate("checkout.promoReplacesBenefit.usePromo")}
               </button>
             </div>
           </div>

@@ -16,8 +16,9 @@ const SideBar = ({ setShowSidebar, showSidebar, user, deleteUser }) => {
   };
   return (
     <div
-      className={`${showSidebar ? "" : "translate-x-[100%]"
-        }  w-[90%] bg-black fixed top-0 right-0 border-l border-gray-200 shadow-md h-screen min-h-screen p-4 z-30 transition-width duration-300 ease-in-out`}
+      className={`${
+        showSidebar ? "" : "translate-x-[100%]"
+      }  w-[90%] bg-black fixed top-0 right-0 border-l border-gray-200 shadow-md h-screen min-h-screen p-4 z-30 transition-width duration-300 ease-in-out`}
     >
       <div className="flex justify-end mb-4">
         <button
@@ -32,39 +33,57 @@ const SideBar = ({ setShowSidebar, showSidebar, user, deleteUser }) => {
         <Link
           href="/"
           onClick={() => setShowSidebar(false)}
-          className={` hover:text-pr  ${pathname === "/" ? "text-pr" : "text-white"
-            } `}
+          className={` hover:text-pr  ${
+            pathname === "/" ? "text-pr" : "text-white"
+          } `}
         >
           Accueil
         </Link>
         <Link
           href="/menu"
-          className={` hover:text-pr ${pathname === "/menu" ? "text-pr" : "text-white"
-            } `}
+          className={` hover:text-pr ${
+            pathname === "/menu" ? "text-pr" : "text-white"
+          } `}
           onClick={() => setShowSidebar(false)}
         >
           Menu
         </Link>
+        {Boolean(user?._id || user?.id) && (
+          <Link
+            href="/avantages"
+            className={` hover:text-pr ${
+              ["/avantages", "/bundles", "/gamification"].includes(pathname)
+                ? "text-pr"
+                : "text-white"
+            } `}
+            onClick={() => setShowSidebar(false)}
+          >
+            Mes Avantages
+          </Link>
+        )}
         <Link
           href="/a-propos"
-          className={` hover:text-pr ${pathname === "/a-propos" ? "text-pr" : "text-white"
-            } `}
+          className={` hover:text-pr ${
+            pathname === "/a-propos" ? "text-pr" : "text-white"
+          } `}
           onClick={() => setShowSidebar(false)}
         >
           À Propos
         </Link>
         <Link
           href="/blogue"
-          className={` hover:text-pr ${pathname === "/blogue" ? "text-pr" : "text-white"
-            } `}
+          className={` hover:text-pr ${
+            pathname === "/blogue" ? "text-pr" : "text-white"
+          } `}
           onClick={() => setShowSidebar(false)}
         >
           Blogue
         </Link>
         <Link
           href="/contact"
-          className={` hover:text-pr ${pathname === "/contact" ? "text-pr" : "text-white"
-            } `}
+          className={` hover:text-pr ${
+            pathname === "/contact" ? "text-pr" : "text-white"
+          } `}
           onClick={() => setShowSidebar(false)}
         >
           Contact
@@ -75,8 +94,9 @@ const SideBar = ({ setShowSidebar, showSidebar, user, deleteUser }) => {
         <div className="flex flex-col gap-4 mt-8 border-b pb-8 border-black">
           <Link
             href="/profil"
-            className={` hover:text-pr ${pathname === "/profil" ? "text-pr" : "text-white"
-              } `}
+            className={` hover:text-pr ${
+              pathname === "/profil" ? "text-pr" : "text-white"
+            } `}
             onClick={() => setShowSidebar(false)}
           >
             Profil
@@ -89,16 +109,18 @@ const SideBar = ({ setShowSidebar, showSidebar, user, deleteUser }) => {
         <div className="flex flex-col gap-4 mt-8 border-b pb-8 border-black">
           <Link
             href="/inscription"
-            className={`text-white hover:text-pr ${pathname === "/inscription" && "text-pr"
-              } `}
+            className={`text-white hover:text-pr ${
+              pathname === "/inscription" && "text-pr"
+            } `}
             onClick={() => setShowSidebar(false)}
           >
             S&apos;inscrire
           </Link>
           <Link
             href="/connexion"
-            className={`text-white hover:text-pr ${pathname === "/connexion" && "text-pr"
-              } `}
+            className={`text-white hover:text-pr ${
+              pathname === "/connexion" && "text-pr"
+            } `}
             onClick={() => setShowSidebar(false)}
           >
             Se connecter
@@ -118,7 +140,6 @@ const SideBar = ({ setShowSidebar, showSidebar, user, deleteUser }) => {
         >
           <AiFillInstagram size={24} color="white" />
         </Link>
-
       </div>
     </div>
   );

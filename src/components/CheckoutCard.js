@@ -13,9 +13,7 @@ import {
   confirmPaiment,
   createPlatformPaymentIntent,
   createOrder,
-  createZeroTotalSubscriptionOrder,
-  createZeroTotalReferralOrder,
-  createZeroTotalPromoOrder,
+  createZeroTotalOrder,
   getPaymentIntentClientSecret,
   getPaymentMethods,
 } from "@/services/UserServices";
@@ -25,13 +23,17 @@ import {
 } from "@/services/FoodServices";
 
 import { calculateDistance, hasValidCoords } from "@/utils/locationHandlers";
-import { getOrderedBasketItems, sumSmartOfferGifts } from "@/utils/checkoutPricing";
+import {
+  getOrderedBasketItems,
+  sumSmartOfferGifts,
+} from "@/utils/checkoutPricing";
 import { getScheduleValidationError } from "@/utils/dateHandlers";
 import {
   calculatePromoDiscountAmountForPromo,
   calculatePromoEligibleSubtotalForBasket,
   roundMoney,
   toSafeNumber,
+  validatePromoCodeAgainstBasket as validateFreeItemPromoInBasket,
 } from "@/utils/promoCodeHelpers";
 import {
   useBasket,
@@ -96,7 +98,9 @@ const buildOrderAvailabilityErrorMessage = (availabilityData = {}) => {
   const unavailableOffers = Array.isArray(availabilityData?.unavailableOffers)
     ? availabilityData.unavailableOffers
     : [];
-  const unavailableToppings = Array.isArray(availabilityData?.unavailableToppings)
+  const unavailableToppings = Array.isArray(
+    availabilityData?.unavailableToppings,
+  )
     ? availabilityData.unavailableToppings
     : [];
   const parts = [];
@@ -151,9 +155,7 @@ export default function CheckoutCard({
   orderDiscountPercent,
   effectiveDeliveryFee,
   referralDiscountApplied = 0,
-  isZeroTotalSubscriptionOrder,
-  isZeroTotalReferralOrder,
-  isZeroTotalPromoOrder,
+  globalOfferId = null,
   subTotalWithDiscount,
   canOrder,
   isBasketAvailable = true,
@@ -195,8 +197,7 @@ export default function CheckoutCard({
   );
   const hasPositiveTotal = normalizedTotal > 0;
   const isAddressValid =
-    deliveryMode !== "delivery" ||
-    !!String(address?.address || "").trim();
+    deliveryMode !== "delivery" || !!String(address?.address || "").trim();
 
   const brandIcon = (brand) => {
     switch (brand) {
@@ -265,6 +266,19 @@ export default function CheckoutCard({
   };
 
   const validatePromoCodeAgainstBasket = (nextPromoData) => {
+    const freeItemCheck = validateFreeItemPromoInBasket(
+      nextPromoData,
+      basketItems,
+    );
+    if (!freeItemCheck.isValid) {
+      return {
+        isValid: false,
+        message: freeItemCheck.message,
+        eligibleSubtotal: 0,
+        promoDiscountAmount: 0,
+      };
+    }
+
     const eligibleSubtotal = calculatePromoEligibleSubtotalForBasket({
       basketItems,
       basketOffers,
@@ -285,8 +299,6 @@ export default function CheckoutCard({
       };
     }
 
-
-
     return {
       isValid: true,
       message: "",
@@ -294,6 +306,7 @@ export default function CheckoutCard({
       promoDiscountAmount: calculatePromoDiscountAmountForPromo(
         nextPromoData,
         eligibleSubtotal,
+        basketItems,
       ),
     };
   };
@@ -342,7 +355,11 @@ export default function CheckoutCard({
     );
     const nextEligibleSubtotal = roundMoney(validation.eligibleSubtotal, 0);
     const currentDiscountAmount = roundMoney(
-      calculatePromoDiscountAmountForPromo(promoCode, currentEligibleSubtotal),
+      calculatePromoDiscountAmountForPromo(
+        promoCode,
+        currentEligibleSubtotal,
+        basketItems,
+      ),
       0,
     );
     const nextDiscountAmount = roundMoney(validation.promoDiscountAmount, 0);
@@ -409,7 +426,6 @@ export default function CheckoutCard({
   });
 
   const buildOrderPayload = (paymentIntentId, options = {}) => {
-    const isZeroTotalFlow = Boolean(options?.zeroTotalSubscriptionFlow);
     const resolvedPromoCodeData = options?.promoCodeDataOverride ?? promoCode;
     const resolvedSubTotalAfterDiscount = roundMoney(
       options?.subTotalAfterDiscountOverride,
@@ -419,19 +435,25 @@ export default function CheckoutCard({
     const resolvedTip = roundMoney(options?.tipAmountOverride, tipAmount);
     const resolvedReferralDiscountApplied = roundMoney(
       options?.referralDiscountAppliedOverride,
-      referralDiscountApplied || 0
+      referralDiscountApplied || 0,
     );
 
     const orderItems = [];
     const orderOffers = [];
     const orderRewards = [];
     const promoCodeApplied = Boolean(resolvedPromoCodeData);
+    // Avec un code promo, tout cadeau d'avantage au choix sort de la commande (ADR 0016) ;
+    // anniversaire, Club, bundles et points restent toujours.
+    const excludeSmartOfferGifts = promoCodeApplied;
     const orderedBasketItems = getOrderedBasketItems({
       basketItems: basket.items,
-      promoCodeApplied,
+      excludeSmartOfferGifts,
     });
-    const orderSubtotal = promoCodeApplied
-      ? Math.max(0, toSafeNumber(basket.subtotal, 0) - sumSmartOfferGifts(basket.items))
+    const orderSubtotal = excludeSmartOfferGifts
+      ? Math.max(
+          0,
+          toSafeNumber(basket.subtotal, 0) - sumSmartOfferGifts(basket.items),
+        )
       : basket.subtotal;
 
     orderedBasketItems.forEach((item) => {
@@ -449,6 +471,18 @@ export default function CheckoutCard({
         isSubscriptionFreeItem: Boolean(item.isSubscriptionFreeItem),
         isBirthdayFreeItem: Boolean(item.isBirthdayFreeItem),
         isSmartOfferFreeItem: Boolean(item.isSmartOfferFreeItem),
+        isBundleItem: Boolean(item.isBundleItem),
+        ...(item.userBundleId
+          ? { userBundleId: String(item.userBundleId) }
+          : {}),
+        isGlobalOfferFreeItem: Boolean(item.isGlobalOfferFreeItem),
+        ...(item.globalOfferId
+          ? { globalOfferId: String(item.globalOfferId) }
+          : {}),
+        isGamificationFreeItem: Boolean(item.isGamificationFreeItem),
+        ...(item.gamificationOfferId
+          ? { gamificationOfferId: String(item.gamificationOfferId) }
+          : {}),
       });
     });
 
@@ -511,7 +545,8 @@ export default function CheckoutCard({
     return {
       type: deliveryMode,
       address: address?.address || "",
-      addressId: deliveryMode === "delivery" && addressId ? addressId : undefined,
+      addressId:
+        deliveryMode === "delivery" && addressId ? addressId : undefined,
       coords: hasValidCoords(address?.coords) ? address.coords : undefined,
       detailedAddress: buildDetailedAddressPayload(),
       restaurant: selectedRestaurant._id,
@@ -521,13 +556,8 @@ export default function CheckoutCard({
         orderItems,
         offers: orderOffers,
         rewards: orderRewards,
-        paymentMethod: isZeroTotalFlow
-          ? "subscription_free_item"
-          : paymentMethod === "cash_at_counter"
-            ? "cash_at_counter"
-            : options?.zeroTotalPromoFlow
-              ? "promo_code"
-              : "card",
+        // Commande à 0 $ : le serveur déduit lui-même le moyen de paiement (ADR 0015).
+        paymentMethod: paymentMethod === "cash_at_counter" ? "cash_at_counter" : "card",
         total: resolvedTotal,
         discount: orderDiscountPercent,
         subTotalAfterDiscount: resolvedSubTotalAfterDiscount,
@@ -543,13 +573,17 @@ export default function CheckoutCard({
           : null,
         subscriptionBenefits,
         birthdayBenefits,
-        zeroTotalSubscriptionFlow: isZeroTotalFlow,
         scheduled: {
           isScheduled: isScheduledOrder,
           scheduledFor,
         },
         referralDiscountApplied: resolvedReferralDiscountApplied,
-        personalizedOfferId: personalizedOfferId || undefined,
+        personalizedOfferId: !promoCodeApplied
+          ? personalizedOfferId || undefined
+          : undefined,
+        ...(globalOfferId && !promoCodeApplied
+          ? { globalOfferId: String(globalOfferId) }
+          : {}),
         instructions: String(instructions || "").trim(),
       },
     };
@@ -758,27 +792,27 @@ export default function CheckoutCard({
       }
 
       if (!requiresCardPayment) {
+        // Rien à payer (livraison et pourboire compris) : route zero-total unique,
+        // le serveur vérifie que chaque article est offert (ADR 0015).
         if (!hasPositiveTotal) {
-          const isZeroReferral = Boolean(isZeroTotalReferralOrder);
-          const isZeroSub = Boolean(isZeroTotalSubscriptionOrder);
-          const isZeroPromo = Boolean(isZeroTotalPromoOrder);
-          if (!isZeroSub && !isZeroReferral && !isZeroPromo) {
-            setError(
-              "Une commande à total 0 est possible uniquement avec un article gratuit, un crédit de parrainage suffisant ou un code promo couvrant la totalité.",
-            );
-            return;
-          }
-          const flowKey = isZeroSub ? "zeroTotalSubscriptionFlow" : isZeroReferral ? "zeroTotalReferralFlow" : "zeroTotalPromoFlow";
-          await handlePaymentReady(null, { [flowKey]: true });
+          checkoutAttemptRef.current = {
+            zeroTotalFlow: true,
+            orderPayload: cloneOrderPayload(
+              buildOrderPayload(null, {
+                promoCodeDataOverride:
+                  promoRevalidation?.promoCodeData ?? promoCode,
+              }),
+            ),
+          };
+          await handlePaymentReady(null, { zeroTotalFlow: true });
           return;
         }
 
         if (paymentMethod === "cash_at_counter") {
           checkoutAttemptRef.current = {
-            zeroTotalSubscriptionFlow: false,
+            zeroTotalFlow: false,
             orderPayload: cloneOrderPayload(
               buildOrderPayload(null, {
-                zeroTotalSubscriptionFlow: false,
                 promoCodeDataOverride:
                   promoRevalidation?.promoCodeData ?? promoCode,
               }),
@@ -793,152 +827,27 @@ export default function CheckoutCard({
       }
 
       const draftOrderPayload = buildOrderPayload(null, {
-        zeroTotalSubscriptionFlow: false,
         promoCodeDataOverride: promoRevalidation?.promoCodeData ?? promoCode,
       });
 
       if (!stripe || !elements) {
-        if (!isZeroTotalSubscriptionOrder) {
-          setError("Stripe non initialisé.");
-          return;
-        }
+        setError("Stripe non initialisé.");
+        return;
       }
 
       let pi;
       checkoutAttemptRef.current = {
-        zeroTotalSubscriptionFlow: isZeroTotalSubscriptionOrder,
+        zeroTotalFlow: false,
         orderPayload: cloneOrderPayload(draftOrderPayload),
       };
-
-      if (isZeroTotalSubscriptionOrder) {
-        const availabilityResponse = await checkRestaurantOrderAvailability(
-          selectedRestaurant._id,
-          basketItems.map((item) => ({
-            item: item.id,
-            customizations: (item.customization || []).map((c) => c._id || c).filter(Boolean),
-          })),
-          basketOffers.map((offer) => ({
-            offer: offer.id,
-            items: offer.customization
-              ? Object.keys(offer.customization).map((itemId) => ({
-                  item: itemId,
-                  customizations: (offer.customization[itemId]?.[0] || [])
-                    .map((c) => (typeof c === "string" ? c : c?._id))
-                    .filter(Boolean),
-                }))
-              : [],
-          })),
-          { orderType: deliveryMode }
-        );
-
-        if (!availabilityResponse?.status) {
-          setError(
-            availabilityResponse?.message ||
-              "Impossible de vérifier la disponibilité des articles."
-          );
-          return;
-        }
-
-        if (availabilityResponse?.data?.isValid === false) {
-          setError(
-            buildOrderAvailabilityErrorMessage(availabilityResponse.data)
-          );
-          return;
-        }
-
-        await handlePaymentReady(null, {
-          zeroTotalSubscriptionFlow: true,
-        });
-        return;
-      }
-
-      const isZeroReferral = Boolean(isZeroTotalReferralOrder);
-      if (isZeroReferral) {
-        const availabilityResponse = await checkRestaurantOrderAvailability(
-          selectedRestaurant._id,
-          basketItems.map((item) => ({
-            item: item.id,
-            customizations: (item.customization || []).map((c) => c._id || c).filter(Boolean),
-          })),
-          basketOffers.map((offer) => ({
-            offer: offer.id,
-            items: offer.customization
-              ? Object.keys(offer.customization).map((itemId) => ({
-                  item: itemId,
-                  customizations: (offer.customization[itemId]?.[0] || [])
-                    .map((c) => (typeof c === "string" ? c : c?._id))
-                    .filter(Boolean),
-                }))
-              : [],
-          })),
-          { orderType: deliveryMode }
-        );
-
-        if (!availabilityResponse?.status) {
-          setError(
-            availabilityResponse?.message ||
-              "Impossible de vérifier la disponibilité des articles."
-          );
-          return;
-        }
-
-        if (availabilityResponse?.data?.isValid === false) {
-          setError(
-            buildOrderAvailabilityErrorMessage(availabilityResponse.data)
-          );
-          return;
-        }
-
-        await handlePaymentReady(null, { zeroTotalReferralFlow: true });
-        return;
-      }
-
-      const isZeroPromo = Boolean(isZeroTotalPromoOrder);
-      if (isZeroPromo) {
-        const availabilityResponse = await checkRestaurantOrderAvailability(
-          selectedRestaurant._id,
-          basketItems.map((item) => ({
-            item: item.id,
-            customizations: (item.customization || []).map((c) => c._id || c).filter(Boolean),
-          })),
-          basketOffers.map((offer) => ({
-            offer: offer.id,
-            items: offer.customization
-              ? Object.keys(offer.customization).map((itemId) => ({
-                  item: itemId,
-                  customizations: (offer.customization[itemId]?.[0] || [])
-                    .map((c) => (typeof c === "string" ? c : c?._id))
-                    .filter(Boolean),
-                }))
-              : [],
-          })),
-          { orderType: deliveryMode }
-        );
-
-        if (!availabilityResponse?.status) {
-          setError(
-            availabilityResponse?.message ||
-              "Impossible de vérifier la disponibilité des articles."
-          );
-          return;
-        }
-
-        if (availabilityResponse?.data?.isValid === false) {
-          setError(
-            buildOrderAvailabilityErrorMessage(availabilityResponse.data)
-          );
-          return;
-        }
-
-        await handlePaymentReady(null, { zeroTotalPromoFlow: true });
-        return;
-      }
 
       const availabilityResponse = await checkRestaurantOrderAvailability(
         selectedRestaurant._id,
         basketItems.map((item) => ({
           item: item.id,
-          customizations: (item.customization || []).map((c) => c._id || c).filter(Boolean),
+          customizations: (item.customization || [])
+            .map((c) => c._id || c)
+            .filter(Boolean),
         })),
         basketOffers.map((offer) => ({
           offer: offer.id,
@@ -951,13 +860,13 @@ export default function CheckoutCard({
               }))
             : [],
         })),
-        { orderType: deliveryMode }
+        { orderType: deliveryMode },
       );
 
       if (!availabilityResponse?.status) {
         setError(
           availabilityResponse?.message ||
-            "Impossible de vérifier la disponibilité des articles."
+            "Impossible de vérifier la disponibilité des articles.",
         );
         return;
       }
@@ -1052,10 +961,11 @@ export default function CheckoutCard({
         return;
       }
 
-
       await processPi(pi);
     } catch (e) {
-      setError(e?.message || "Erreur lors du traitement du paiement.");
+      setError(
+        safeErrorText(e?.message, "Erreur lors du traitement du paiement."),
+      );
       await catchError(user?._id || "", e?.message || "unknown", "CheckoutWeb");
     } finally {
       paymentFlowLockRef.current = false;
@@ -1063,112 +973,114 @@ export default function CheckoutCard({
     }
   }
 
-  const handlePaymentReady = async (pi, options = {}) => {
-    try {
-      const isZeroTotalSubFlow = Boolean(
-        options?.zeroTotalSubscriptionFlow ||
-        checkoutAttemptRef.current?.zeroTotalSubscriptionFlow,
-      );
-      const isZeroTotalRefFlow = Boolean(
-        options?.zeroTotalReferralFlow ||
-        checkoutAttemptRef.current?.zeroTotalReferralFlow,
-      );
-      const isZeroTotalPromoFlow = Boolean(
-        options?.zeroTotalPromoFlow ||
-        checkoutAttemptRef.current?.zeroTotalPromoFlow,
-      );
-      const isAnyZeroTotalFlow = isZeroTotalSubFlow || isZeroTotalRefFlow || isZeroTotalPromoFlow;
-      const order =
-        cloneOrderPayload(checkoutAttemptRef.current?.orderPayload) ||
-        buildOrderPayload(pi, {
-          zeroTotalSubscriptionFlow: isZeroTotalSubFlow,
-          zeroTotalReferralFlow: isZeroTotalRefFlow,
-          zeroTotalPromoFlow: isZeroTotalPromoFlow,
-        });
+  const safeErrorText = (raw, fallback) => {
+    if (typeof raw === "string" && raw.trim()) return raw;
+    if (raw && typeof raw === "object") {
+      const nested = raw.raw?.message || raw.message;
+      if (typeof nested === "string" && nested.trim()) return nested;
+    }
+    return fallback;
+  };
 
+  const finalizeOrderSuccess = (orderId, orderPayload) => {
+    checkoutAttemptRef.current = null;
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(
+        "checkout_success_redirect_at",
+        String(Date.now()),
+      );
+      window.sessionStorage.setItem("checkout_success_redirecting", "1");
+    }
+    const ga4Items = buildGa4PurchaseItems(
+      [
+        ...basket.items.map((item) => ({
+          item_id: String(item.id),
+          item_name: item.name,
+          price: Number(item.price || 0),
+          quantity: 1,
+          ...(item.categoryName ? { item_category: item.categoryName } : {}),
+        })),
+        ...basket.offers.map((offer) => ({
+          item_id: String(offer.id),
+          item_name: offer.name,
+          price: Number(offer.price || 0),
+          quantity: 1,
+        })),
+        ...basket.rewards.map((reward) => ({
+          item_id: String(reward._id || reward.id),
+          item_name: reward.name,
+          price: Number(reward.extraPrice || 0),
+          quantity: 1,
+        })),
+      ],
+      orderPayload.order.subTotalAfterDiscount,
+    );
+    sendGTMEvent({ ecommerce: null });
+    sendGTMEvent({
+      event: "purchase",
+      ecommerce: {
+        transaction_id: String(orderId),
+        value: Number(orderPayload.order.subTotalAfterDiscount || 0),
+        currency: "CAD",
+        ...(orderPayload.order.promoCode?.code
+          ? { coupon: orderPayload.order.promoCode.code }
+          : {}),
+        items: ga4Items,
+      },
+    });
+    clearBasket();
+    if (onOrderSuccess) onOrderSuccess();
+    router.replace("/success?id=" + orderId);
+  };
+
+  const handlePaymentReady = async (pi, options = {}) => {
+    const isAnyZeroTotalFlow = Boolean(
+      options?.zeroTotalFlow || checkoutAttemptRef.current?.zeroTotalFlow,
+    );
+    const order =
+      cloneOrderPayload(checkoutAttemptRef.current?.orderPayload) ||
+      buildOrderPayload(pi);
+    try {
       if (order?.order) {
         order.order.paymentIntentId = pi || null;
       }
 
-      const response = isZeroTotalSubFlow
-        ? await createZeroTotalSubscriptionOrder(order)
-        : isZeroTotalRefFlow
-          ? await createZeroTotalReferralOrder(order)
-          : isZeroTotalPromoFlow
-            ? await createZeroTotalPromoOrder(order)
-            : await createOrder(order);
+      const response = isAnyZeroTotalFlow
+        ? await createZeroTotalOrder(order)
+        : await createOrder(order);
       if (!response?.status || !response.data) {
         if (pi && !isAnyZeroTotalFlow) {
-          await cancelPaymentIntent(pi);
+          const cancelRes = await cancelPaymentIntent(pi);
+          if (cancelRes?.code === "ORDER_ALREADY_CREATED" && cancelRes?.orderId) {
+            finalizeOrderSuccess(cancelRes.orderId, order);
+            return;
+          }
         }
         checkoutAttemptRef.current = null;
         setError(
-          response?.message || "Erreur lors de la création de la commande.",
+          safeErrorText(
+            response?.message,
+            "Erreur lors de la création de la commande.",
+          ),
         );
         return;
-      } else {
-        checkoutAttemptRef.current = null;
-        if (typeof window !== "undefined") {
-          window.sessionStorage.setItem(
-            "checkout_success_redirect_at",
-            String(Date.now()),
-          );
-          window.sessionStorage.setItem("checkout_success_redirecting", "1");
-        }
-        const ga4Items = buildGa4PurchaseItems(
-          [
-            ...basket.items.map((item) => ({
-              item_id: String(item.id),
-              item_name: item.name,
-              price: Number(item.price || 0),
-              quantity: 1,
-              ...(item.categoryName
-                ? { item_category: item.categoryName }
-                : {}),
-            })),
-            ...basket.offers.map((offer) => ({
-              item_id: String(offer.id),
-              item_name: offer.name,
-              price: Number(offer.price || 0),
-              quantity: 1,
-            })),
-            ...basket.rewards.map((reward) => ({
-              item_id: String(reward._id || reward.id),
-              item_name: reward.name,
-              price: Number(reward.extraPrice || 0),
-              quantity: 1,
-            })),
-          ],
-          order.order.subTotalAfterDiscount,
-        );
-
-        sendGTMEvent({ ecommerce: null });
-        sendGTMEvent({
-          event: "purchase",
-          ecommerce: {
-            transaction_id: String(response.data.orderId),
-            value: Number(order.order.subTotalAfterDiscount || 0),
-            currency: "CAD",
-            ...(order.order.promoCode?.code
-              ? { coupon: order.order.promoCode.code }
-              : {}),
-            items: ga4Items,
-          },
-        });
-        clearBasket();
-        if (onOrderSuccess) onOrderSuccess();
-        router.replace("/success?id=" + response.data.orderId);
       }
+      finalizeOrderSuccess(response.data.orderId, order);
     } catch (error) {
-      if (pi && !options?.zeroTotalSubscriptionFlow && !options?.zeroTotalReferralFlow) {
-        await cancelPaymentIntent(pi);
+      if (pi && !isAnyZeroTotalFlow) {
+        const cancelRes = await cancelPaymentIntent(pi);
+        if (cancelRes?.code === "ORDER_ALREADY_CREATED" && cancelRes?.orderId) {
+          finalizeOrderSuccess(cancelRes.orderId, order);
+          return;
+        }
       }
       checkoutAttemptRef.current = null;
       console.error("Erreur dans handlePaymentReady :", error);
       setError(
-        error?.response?.data?.message ||
-          error?.message ||
+        safeErrorText(
+          error?.response?.data?.message || error?.message,
           "Erreur lors de la création de la commande.",
+        ),
       );
     } finally {
       setLoading(false);
@@ -1266,7 +1178,6 @@ export default function CheckoutCard({
               </div>
             </div>
           </button>
-
         </div>
       )}
       {/* Saved cards */}

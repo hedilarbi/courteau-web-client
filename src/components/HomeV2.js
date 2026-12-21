@@ -10,6 +10,7 @@ import {
 import HomeClubSection from "./HomeClubSection";
 import HeroCarousel from "./HeroCarousel";
 import HomeOfferBanner from "./HomeOfferBanner";
+import HomeRaffleWinnerAnnouncement from "./gamification/HomeRaffleWinnerAnnouncement";
 import { getItemsToChoose } from "@/utils/offerChoices";
 
 const locations = [
@@ -177,6 +178,7 @@ export default async function HomeV2() {
 
       {/* Offre perso juste après le hero, AVANT la section Club : celle-ci apparaît ou disparaît
           une fois le compte chargé (masquée pour les abonnés), ce qui déplaçait la bannière. */}
+      <HomeRaffleWinnerAnnouncement />
       <HomeOfferBanner />
       <HomeClubSection />
 

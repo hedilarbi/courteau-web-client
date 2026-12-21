@@ -11,6 +11,8 @@
  * cadeau puis voir sa commande rejetée au moment du paiement.
  */
 
+import { offerReplacesRegularDiscounts } from "@/domain/cart/discountExclusivityPolicy";
+
 const normalizeId = (value) => String(value || "").trim();
 
 const normalizeSize = (value) =>
@@ -58,7 +60,10 @@ export const hasBuyOneGetOneTriggerInBasket = (
     if (
       basketItem?.isSmartOfferFreeItem ||
       basketItem?.isSubscriptionFreeItem ||
-      basketItem?.isBirthdayFreeItem
+      basketItem?.isBirthdayFreeItem ||
+      basketItem?.isBundleItem ||
+      basketItem?.isGlobalOfferFreeItem ||
+      basketItem?.isGamificationFreeItem
     ) {
       return false;
     }
@@ -83,7 +88,14 @@ export const getSmartOfferGiftStatus = ({
   basketSubtotal = 0,
 }) => {
   if (!smartOffer) {
-    return { unlocked: false, needsTrigger: false, hasTrigger: false, thresholdMet: false, threshold: 0, missingAmount: 0 };
+    return {
+      unlocked: false,
+      needsTrigger: false,
+      hasTrigger: false,
+      thresholdMet: false,
+      threshold: 0,
+      missingAmount: 0,
+    };
   }
 
   const threshold = Number(smartOffer?.bonusThreshold) || 0;
@@ -242,11 +254,29 @@ const DEFERRED_DAY_BY_RULE = {
   next_saturday: 6,
   next_sunday: 0,
 };
-const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS_EN = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 const getTorontoWeekday = (date) =>
-  WEEKDAYS_EN.indexOf(new Intl.DateTimeFormat("en-US", { timeZone: DEFERRED_TIMEZONE, weekday: "long" }).format(date));
+  WEEKDAYS_EN.indexOf(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: DEFERRED_TIMEZONE,
+      weekday: "long",
+    }).format(date),
+  );
 const getTorontoDayKey = (date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: DEFERRED_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: DEFERRED_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 
 /**
  * Date d'activation de la récompense d'un cashback différé, calculée comme le serveur
@@ -262,9 +292,13 @@ export const getDeferredActivationDate = (offer, now = new Date()) => {
     if (today === 6 || today === 0) return now;
     return atDayOffset(6 - today);
   }
-  const targetDay = DEFERRED_DAY_BY_RULE[rule] ?? (Number.isInteger(offer?.deferredTargetDay) ? offer.deferredTargetDay : null);
+  const targetDay =
+    DEFERRED_DAY_BY_RULE[rule] ??
+    (Number.isInteger(offer?.deferredTargetDay)
+      ? offer.deferredTargetDay
+      : null);
   if (targetDay === null || today < 0) return null;
-  return atDayOffset(((targetDay - today + 7) % 7) || 7);
+  return atDayOffset((targetDay - today + 7) % 7 || 7);
 };
 
 /** "aujourd'hui" ou "le lundi 12 octobre" : quand la récompense du cashback devient utilisable. */
@@ -287,16 +321,27 @@ export const isSmartOfferGiftMissing = ({
   // Le cadeau mystère ne se découvre qu'au checkout : le panier ne le vérifie pas.
   includeMystery = true,
 }) => {
-  if (!smartOffer || !["free_item", "buy_one_get_one", "mystery_gift"].includes(smartOffer.offerType)) return false;
+  if (
+    !smartOffer ||
+    !["free_item", "buy_one_get_one", "mystery_gift"].includes(
+      smartOffer.offerType,
+    )
+  )
+    return false;
   if (!includeMystery && smartOffer.offerType === "mystery_gift") return false;
-  if ((basketItems || []).some((item) => item?.isSmartOfferFreeItem)) return false;
+  if ((basketItems || []).some((item) => item?.isSmartOfferFreeItem))
+    return false;
   // Rien à ajouter (ex. cadeau mystère préparé par le restaurant, sans article configuré).
   if (!getSmartOfferGiftOptions(smartOffer).length) return false;
   if (smartOffer.offerType === "mystery_gift") {
-    const threshold = Number(smartOffer.mysteryThreshold) || Number(smartOffer.bonusThreshold) || 0;
+    const threshold =
+      Number(smartOffer.mysteryThreshold) ||
+      Number(smartOffer.bonusThreshold) ||
+      0;
     return (Number(basketSubtotal) || 0) >= threshold;
   }
-  return getSmartOfferGiftStatus({ smartOffer, basketItems, basketSubtotal }).unlocked;
+  return getSmartOfferGiftStatus({ smartOffer, basketItems, basketSubtotal })
+    .unlocked;
 };
 
 export const MISSING_GIFT_TITLE = "Vous n'avez pas ajouté votre cadeau !";
@@ -315,21 +360,34 @@ export const SUBSCRIPTION_DISCOUNT_PERCENT = 15;
 // au panier, ce qui annulait à tort la remise première commande / abonnement avant que le
 // client n'ait réellement ajouté l'article concerné.
 /** Offres "globales" (rabais sur tout le panier) qui acceptent des catégories exclues. */
-export const OFFER_TYPES_WITH_EXCLUDED_CATEGORIES = ["discount_order", "split_discount", "bonus_basket", "tiered_discount"];
+export const OFFER_TYPES_WITH_EXCLUDED_CATEGORIES = [
+  "discount_order",
+  "split_discount",
+  "bonus_basket",
+  "tiered_discount",
+];
 
 const getExcludedCategoryIds = (smartOffer) =>
   OFFER_TYPES_WITH_EXCLUDED_CATEGORIES.includes(smartOffer?.offerType)
-    ? (smartOffer?.excludedCategories || []).map((category) => normalizeId(category?._id || category)).filter(Boolean)
+    ? (smartOffer?.excludedCategories || [])
+        .map((category) => normalizeId(category?._id || category))
+        .filter(Boolean)
     : [];
 
 /** Noms des catégories exclues du rabais (si elles sont peuplées par le serveur). */
 export const getExcludedCategoryNames = (smartOffer) =>
   OFFER_TYPES_WITH_EXCLUDED_CATEGORIES.includes(smartOffer?.offerType)
-    ? (smartOffer?.excludedCategories || []).map((category) => String(category?.name || "").trim()).filter(Boolean)
+    ? (smartOffer?.excludedCategories || [])
+        .map((category) => String(category?.name || "").trim())
+        .filter(Boolean)
     : [];
 
 /** Rabais globaux (sur tout le panier) : ne couvrent jamais les offres (combos) du panier. */
-export const GLOBAL_DISCOUNT_OFFER_TYPES = ["discount_order", "split_discount", "tiered_discount"];
+export const GLOBAL_DISCOUNT_OFFER_TYPES = [
+  "discount_order",
+  "split_discount",
+  "tiered_discount",
+];
 
 /** Rabais global, y compris la récompense d'un cashback (discount_order isDeferredReward). */
 export const isGlobalDiscountOffer = (smartOffer) =>
@@ -343,29 +401,42 @@ export const getDiscountExclusionsText = (smartOffer) => {
   if (!smartOffer) return "";
   const appliesToReward = smartOffer.offerType === "deferred_cashback";
   const names = appliesToReward
-    ? (smartOffer?.excludedCategories || []).map((category) => String(category?.name || "").trim()).filter(Boolean)
+    ? (smartOffer?.excludedCategories || [])
+        .map((category) => String(category?.name || "").trim())
+        .filter(Boolean)
     : getExcludedCategoryNames(smartOffer);
-  if (isGlobalDiscountOffer(smartOffer) || appliesToReward) names.push("les offres");
+  if (isGlobalDiscountOffer(smartOffer) || appliesToReward)
+    names.push("les offres");
   if (!names.length) return "";
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}` : names[0];
+  const list =
+    names.length > 1
+      ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`
+      : names[0];
   const label = list.charAt(0).toUpperCase() + list.slice(1);
   // Cashback : le rabais n'existe pas encore, il viendra sur une prochaine commande.
   const future = appliesToReward;
-  const verb = names.length > 1
-    ? future ? "ne seront pas compris" : "ne sont pas compris"
-    : names[0] === "les offres"
-      ? future ? "ne seront pas comprises" : "ne sont pas comprises"
-      : future ? "ne sera pas compris" : "n'est pas compris";
+  const verb =
+    names.length > 1
+      ? future
+        ? "ne seront pas compris"
+        : "ne sont pas compris"
+      : names[0] === "les offres"
+        ? future
+          ? "ne seront pas comprises"
+          : "ne sont pas comprises"
+        : future
+          ? "ne sera pas compris"
+          : "n'est pas compris";
   return `${label} ${verb} dans ${future ? "votre rabais à venir" : "le rabais"}.`;
 };
 
 /**
- * Une offre personnalisée remplace la remise 1re commande / abonnement… sauf l'étape 1 d'un
- * cashback : elle ne remise rien sur cette commande, les autres remises restent appliquées et
- * le seuil du cashback se calcule sur le sous-total APRÈS ces remises (comme le serveur).
+ * Un seul rabais par commande : seule une offre « rabais » remplace la remise 1re commande /
+ * abonnement. Une offre cadeau (article offert, cadeau mystère, points) et l'étape 1 d'un
+ * cashback s'y ajoutent ; le seuil du cashback se calcule après ces remises (comme le serveur).
  */
 export const smartOfferReplacesOtherDiscounts = (smartOffer) =>
-  Boolean(smartOffer) && smartOffer.offerType !== "deferred_cashback";
+  Boolean(smartOffer) && offerReplacesRegularDiscounts(smartOffer.offerType);
 
 /**
  * Seuil / palier atteint, mais rien de remisable dans le panier (que des offres du menu, des
@@ -376,18 +447,35 @@ export const smartOfferReplacesOtherDiscounts = (smartOffer) =>
 export const NOTHING_ELIGIBLE_MESSAGE =
   "Votre rabais ne s'applique pas aux offres ni aux catégories exclues. Ajoutez des articles du menu pour en profiter.";
 
-export const isSmartOfferThresholdReachedWithoutEligibleItems = ({ smartOffer, basketItems = [], subTotal = 0 }) => {
-  if (!smartOffer || !OFFER_TYPES_WITH_EXCLUDED_CATEGORIES.includes(smartOffer.offerType)) return false;
+export const isSmartOfferThresholdReachedWithoutEligibleItems = ({
+  smartOffer,
+  basketItems = [],
+  subTotal = 0,
+}) => {
+  if (
+    !smartOffer ||
+    !OFFER_TYPES_WITH_EXCLUDED_CATEGORIES.includes(smartOffer.offerType)
+  )
+    return false;
   const sub = parseFloat(subTotal) || 0;
-  const reached = smartOffer.offerType === "tiered_discount"
-    ? (smartOffer.tieredDiscounts || []).some((tier) => sub >= (Number(tier?.threshold) || 0))
-    : sub >= (Number(smartOffer.bonusThreshold) || 0);
+  const reached =
+    smartOffer.offerType === "tiered_discount"
+      ? (smartOffer.tieredDiscounts || []).some(
+          (tier) => sub >= (Number(tier?.threshold) || 0),
+        )
+      : sub >= (Number(smartOffer.bonusThreshold) || 0);
   if (!reached || sub <= 0) return false;
-  return getSmartOfferConditionStatus({ smartOffer, basketItems, subTotal: sub }).discountAmount <= 0;
+  return (
+    getSmartOfferConditionStatus({ smartOffer, basketItems, subTotal: sub })
+      .discountAmount <= 0
+  );
 };
 
 /** Articles du panier appartenant à une catégorie exclue du rabais de l'offre. */
-export const getBasketItemsExcludedFromOffer = (basketItems = [], smartOffer = null) => {
+export const getBasketItemsExcludedFromOffer = (
+  basketItems = [],
+  smartOffer = null,
+) => {
   const excludedIds = getExcludedCategoryIds(smartOffer);
   if (!excludedIds.length) return [];
   return (basketItems || []).filter((item) =>
@@ -395,7 +483,11 @@ export const getBasketItemsExcludedFromOffer = (basketItems = [], smartOffer = n
   );
 };
 
-export const getSmartOfferConditionStatus = ({ smartOffer, basketItems = [], subTotal = 0 }) => {
+export const getSmartOfferConditionStatus = ({
+  smartOffer,
+  basketItems = [],
+  subTotal = 0,
+}) => {
   if (!smartOffer) return { conditionMet: false, discountAmount: 0 };
   const sub = parseFloat(subTotal) || 0;
   const threshold = smartOffer.bonusThreshold || 0;
@@ -406,36 +498,59 @@ export const getSmartOfferConditionStatus = ({ smartOffer, basketItems = [], sub
   const offerType = smartOffer.offerType;
   // Mêmes règles que le serveur (createOrderService) : les articles des catégories exclues ne
   // sont jamais remisés ; si rien d'autre n'est remisable, l'offre ne s'applique pas.
-  const excludedItems = getBasketItemsExcludedFromOffer(basketItems, smartOffer);
-  const excludedSubtotal = excludedItems.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
+  const excludedItems = getBasketItemsExcludedFromOffer(
+    basketItems,
+    smartOffer,
+  );
+  const excludedSubtotal = excludedItems.reduce(
+    (sum, item) => sum + (parseFloat(item.price) || 0),
+    0,
+  );
 
   if (offerType === "discount_order") {
     // Comme le serveur : seuls les articles remisables comptent — jamais les offres du panier
     // (combos), ni les catégories exclues, ni les articles verrouillés promo.
     const discountableSubtotal = basketItems.reduce(
-      (sum, item) => (item?.promoLocked || excludedItems.includes(item) ? sum : sum + (parseFloat(item.price) || 0)),
+      (sum, item) =>
+        item?.promoLocked || excludedItems.includes(item)
+          ? sum
+          : sum + (parseFloat(item.price) || 0),
       0,
     );
     return {
       conditionMet: discountableSubtotal > 0,
-      discountAmount: Math.round(discountableSubtotal * (smartOffer.discountValue / 100) * 100) / 100,
+      discountAmount:
+        Math.round(
+          discountableSubtotal * (smartOffer.discountValue / 100) * 100,
+        ) / 100,
     };
   }
   if (offerType === "split_discount") {
-    const stepPercent = Number(smartOffer.discountSteps?.[smartOffer.currentStep || 0]) || 0;
+    const stepPercent =
+      Number(smartOffer.discountSteps?.[smartOffer.currentStep || 0]) || 0;
     const discountableSubtotal = basketItems.reduce(
-      (sum, item) => (item?.promoLocked || excludedItems.includes(item) ? sum : sum + (parseFloat(item.price) || 0)),
+      (sum, item) =>
+        item?.promoLocked || excludedItems.includes(item)
+          ? sum
+          : sum + (parseFloat(item.price) || 0),
       0,
     );
     return {
       conditionMet: discountableSubtotal > 0,
-      discountAmount: Math.round(discountableSubtotal * (stepPercent / 100) * 100) / 100,
+      discountAmount:
+        Math.round(discountableSubtotal * (stepPercent / 100) * 100) / 100,
     };
   }
   if (offerType === "bonus_basket") {
     const eligibleSubtotal = Math.max(0, sub - excludedSubtotal);
-    const discountAmount = Math.min(Number(smartOffer.discountValue) || 0, eligibleSubtotal);
-    return { conditionMet: discountAmount > 0, discountAmount: Math.round(discountAmount * 100) / 100 };
+    const discountAmount = Math.min(
+      Number(smartOffer.discountValue) || 0,
+      eligibleSubtotal,
+    );
+    return {
+      conditionMet: discountAmount > 0,
+      discountAmount: Math.round(discountAmount * 100) / 100,
+    };
   }
   if (offerType === "tiered_discount") {
     // Palier choisi sur le sous-total complet (comme le serveur) ; le pourcentage ne s'applique
@@ -444,54 +559,87 @@ export const getSmartOfferConditionStatus = ({ smartOffer, basketItems = [], sub
     const sortedTiers = [...tiers].sort((a, b) => b.threshold - a.threshold);
     const appliedTier = sortedTiers.find((t) => sub >= t.threshold);
     const discountableSubtotal = basketItems.reduce(
-      (sum, item) => (item?.promoLocked || excludedItems.includes(item) ? sum : sum + (parseFloat(item.price) || 0)),
+      (sum, item) =>
+        item?.promoLocked || excludedItems.includes(item)
+          ? sum
+          : sum + (parseFloat(item.price) || 0),
       0,
     );
     const discountAmount = appliedTier
-      ? Math.round(discountableSubtotal * (appliedTier.discountValue / 100) * 100) / 100
+      ? Math.round(
+          discountableSubtotal * (appliedTier.discountValue / 100) * 100,
+        ) / 100
       : 0;
     return { conditionMet: discountAmount > 0, discountAmount };
   }
-  if (["deferred_cashback", "mystery_gift", "free_delivery", "loyalty_points"].includes(offerType)) {
+  if (
+    [
+      "deferred_cashback",
+      "mystery_gift",
+      "free_delivery",
+      "loyalty_points",
+    ].includes(offerType)
+  ) {
     // Pas de déduction immédiate sur le sous-total, mais la condition (seuil déjà vérifié
     // ci-dessus) suffit à considérer l'offre comme "en train de s'appliquer".
     return { conditionMet: true, discountAmount: 0 };
   }
   if (offerType === "discount_category") {
-    const targetCatId = String(smartOffer.targetCategory?._id || smartOffer.targetCategory || "");
+    const targetCatId = String(
+      smartOffer.targetCategory?._id || smartOffer.targetCategory || "",
+    );
     if (!targetCatId) return { conditionMet: false, discountAmount: 0 };
     const catSubtotal = basketItems.reduce((acc, item) => {
-      const itemCat = String(item.category || "");
-      return itemCat && itemCat === targetCatId && !item.promoLocked ? acc + (parseFloat(item.price) || 0) : acc;
+      const itemCat = normalizeId(item?.category?._id || item?.category);
+      return itemCat && itemCat === targetCatId && !item.promoLocked
+        ? acc + (parseFloat(item.price) || 0)
+        : acc;
     }, 0);
     const configuredValue = Number(smartOffer.discountValue) || 0;
-    const discountAmount = smartOffer.smartClientValueType === "discount_amount"
-      ? Math.min(configuredValue, catSubtotal)
-      : catSubtotal * (configuredValue / 100);
+    const discountAmount =
+      smartOffer.smartClientValueType === "discount_amount"
+        ? Math.min(configuredValue, catSubtotal)
+        : catSubtotal * (configuredValue / 100);
     return {
       conditionMet: catSubtotal > 0,
       discountAmount: Math.round(discountAmount * 100) / 100,
     };
   }
   if (["free_item", "buy_one_get_one"].includes(offerType)) {
+    const eligibleItems = basketItems.filter(
+      (item) =>
+        !item?.isBundleItem &&
+        !item?.isGlobalOfferFreeItem &&
+        !item?.isSubscriptionFreeItem &&
+        !item?.isBirthdayFreeItem &&
+        !item?.isGamificationFreeItem,
+    );
     let matchingItem = null;
     if (smartOffer.freeItems?.length > 0) {
-      matchingItem = basketItems.find((item) =>
+      matchingItem = eligibleItems.find((item) =>
         smartOffer.freeItems.some(
           (f) =>
-            getBasketItemMenuItemId(item) === String(f.item?._id || f.item || "") &&
-            item.size === f.size,
+            getBasketItemMenuItemId(item) ===
+              String(f.item?._id || f.item || "") &&
+            (!f.size || getBasketItemSize(item) === normalizeSize(f.size)),
         ),
       );
     } else {
-      const freeItemId = String(smartOffer.freeItem?._id || smartOffer.freeItem || "");
-      const targetCatId = String(smartOffer.targetCategory?._id || smartOffer.targetCategory || "");
+      const freeItemId = String(
+        smartOffer.freeItem?._id || smartOffer.freeItem || "",
+      );
+      const targetCatId = String(
+        smartOffer.targetCategory?._id || smartOffer.targetCategory || "",
+      );
       if (freeItemId) {
-        matchingItem = basketItems.find((item) => getBasketItemMenuItemId(item) === freeItemId);
+        matchingItem = eligibleItems.find(
+          (item) => getBasketItemMenuItemId(item) === freeItemId,
+        );
       }
       if (!matchingItem && targetCatId) {
-        matchingItem = basketItems.find(
-          (item) => String(item.category?._id || item.category || "") === targetCatId,
+        matchingItem = eligibleItems.find(
+          (item) =>
+            String(item.category?._id || item.category || "") === targetCatId,
         );
       }
     }
@@ -500,19 +648,26 @@ export const getSmartOfferConditionStatus = ({ smartOffer, basketItems = [], sub
     return { conditionMet: Boolean(matchingItem), discountAmount: 0 };
   }
   if (offerType === "discount_product") {
-    const targetMenuItemId = String(smartOffer.targetMenuItem?._id || smartOffer.targetMenuItem || "");
+    const targetMenuItemId = String(
+      smartOffer.targetMenuItem?._id || smartOffer.targetMenuItem || "",
+    );
     if (!targetMenuItemId) return { conditionMet: false, discountAmount: 0 };
     // Comme le serveur : TOUS les exemplaires de l'article ciblé sont remisés (pas seulement
     // le premier), et rien si l'article est verrouillé pour les promotions.
     const matchingItems = basketItems.filter(
-      (item) => getBasketItemMenuItemId(item) === targetMenuItemId && !item.promoLocked,
+      (item) =>
+        getBasketItemMenuItemId(item) === targetMenuItemId && !item.promoLocked,
     );
-    const matchingSubtotal = matchingItems.reduce((acc, item) => acc + (parseFloat(item.price) || 0), 0);
+    const matchingSubtotal = matchingItems.reduce(
+      (acc, item) => acc + (parseFloat(item.price) || 0),
+      0,
+    );
     const configuredValue = Number(smartOffer.discountValue) || 0;
-    const productDiscount = smartOffer.smartClientValueType === "discount_amount"
-      ? Math.min(configuredValue, matchingSubtotal)
-      : matchingSubtotal * (configuredValue / 100);
-    return matchingItems.length
+    const productDiscount =
+      smartOffer.smartClientValueType === "discount_amount"
+        ? Math.min(configuredValue, matchingSubtotal)
+        : matchingSubtotal * (configuredValue / 100);
+    return matchingSubtotal > 0
       ? {
           conditionMet: true,
           discountAmount: Math.round(productDiscount * 100) / 100,
@@ -541,27 +696,49 @@ export const isSmartOfferAppliedToOrder = ({
   deliveryMode = "delivery",
   deliveryFeeWithoutOffer = null,
   cashbackThresholdBase = null,
+  clubDiscountPercent = 0,
 }) => {
   if (!smartOffer) return false;
   const sub = parseFloat(subTotal) || 0;
   const offerType = smartOffer.offerType;
 
   if (offerType === "deferred_cashback") {
-    const threshold = Number(smartOffer.deferredThreshold) || Number(smartOffer.bonusThreshold) || 0;
-    const base = cashbackThresholdBase === null ? sub : Number(cashbackThresholdBase) || 0;
+    const threshold =
+      Number(smartOffer.deferredThreshold) ||
+      Number(smartOffer.bonusThreshold) ||
+      0;
+    const base =
+      cashbackThresholdBase === null ? sub : Number(cashbackThresholdBase) || 0;
     return base >= threshold;
   }
   if (["free_item", "buy_one_get_one"].includes(offerType)) {
-    const giftUnlocked = getSmartOfferGiftStatus({ smartOffer, basketItems, basketSubtotal: sub }).unlocked;
-    const giftSelected = (basketItems || []).some((item) => item?.isSmartOfferFreeItem);
+    const giftUnlocked = getSmartOfferGiftStatus({
+      smartOffer,
+      basketItems,
+      basketSubtotal: sub,
+    }).unlocked;
+    const giftSelected = (basketItems || []).some(
+      (item) => item?.isSmartOfferFreeItem,
+    );
     return giftUnlocked && giftSelected;
   }
 
-  const { conditionMet } = getSmartOfferConditionStatus({ smartOffer, basketItems, subTotal: sub });
+  const { conditionMet } = getSmartOfferConditionStatus({
+    smartOffer,
+    basketItems,
+    subTotal: sub,
+  });
   if (!conditionMet) return false;
-  if (offerType === "mystery_gift") return sub >= (Number(smartOffer.mysteryThreshold) || 0);
+  if (offerType === "mystery_gift") {
+    const percent = Math.min(100, Math.max(0, Number(clubDiscountPercent) || 0));
+    const base = Math.round(sub * (1 - percent / 100) * 100) / 100;
+    return base + 0.005 >= (Number(smartOffer.mysteryThreshold) || 0);
+  }
   if (offerType === "free_delivery") {
-    return deliveryMode === "delivery" && (deliveryFeeWithoutOffer === null || Number(deliveryFeeWithoutOffer) > 0);
+    return (
+      deliveryMode === "delivery" &&
+      (deliveryFeeWithoutOffer === null || Number(deliveryFeeWithoutOffer) > 0)
+    );
   }
   return true;
 };

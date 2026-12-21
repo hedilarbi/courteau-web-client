@@ -92,6 +92,62 @@ const MESSAGES = /** @type {const} */ ({
     "orderTracking.mapUnavailable":
       "La carte interactive n'est pas disponible pour le moment.",
     "orderTracking.mapLoading": "Chargement de la carte...",
+    "cart.benefitChoice.triggerTitle": "Mon avantage pour cette commande",
+    "cart.benefitChoice.triggerCount": "{count} choix possibles",
+    "cart.benefitChoice.triggerCta": "Changer",
+    "cart.benefitChoice.triggerLabel": "Changer mon avantage : {label}",
+    "cart.benefitChoice.modalTitle": "Choisissez votre avantage",
+    "cart.benefitChoice.modalSubtitle":
+      "Un seul avantage au choix par commande : un article offert ou un rabais.",
+    "cart.benefitChoice.modalAlwaysIncluded":
+      "L'article Club du mois, le cadeau d'anniversaire, vos récompenses en points et vos bundles s'ajoutent toujours.",
+    "cart.benefitChoice.newChoiceBanner": "Nouveau choix disponible : {label}",
+    "cart.benefitChoice.sourcePersonalized": "Offre personnalisée",
+    "cart.benefitChoice.sourceWheel": "Gain de roue",
+    "cart.benefitChoice.sourceRaffle": "Gain de tirage",
+    "cart.benefitChoice.sourceGlobal": "Offre pour tous",
+    "cart.benefitChoice.sourceFirstOrder": "1re commande",
+    "cart.benefitChoice.sourceNone": "Sans avantage",
+    "cart.benefitChoice.sourceWithType": "{source} · {type}",
+    "cart.benefitChoice.typeGift": "Article offert",
+    "cart.benefitChoice.typeDiscount": "Rabais",
+    "cart.benefitChoice.typePerk": "Bonus",
+    "cart.benefitChoice.firstOrderLabel": "−20 % sur votre 1re commande",
+    "cart.benefitChoice.noneLabel": "Aucun avantage pour cette commande",
+    "cart.benefitChoice.globalFallbackLabel": "Article offert",
+    "cart.benefitChoice.offerFallbackLabel": "Offre Courteau",
+    "cart.benefitChoice.losesFirstOrderHint":
+      "Avec ce choix, vous renoncez au −20 % de votre 1re commande.",
+    "cart.benefitChoice.keepsClubHint":
+      "Votre rabais Club de −{percent} % reste appliqué.",
+    "cart.benefitChoice.selectedBadge": "Choisi",
+    "cart.benefitChoice.selectCta": "Choisir",
+    "cart.benefitChoice.lockedBadge": "Verrouillé",
+    "cart.benefitChoice.lockedRemaining":
+      "Plus que {amount} $ pour débloquer ({current} $ / {threshold} $).",
+    "cart.benefitChoice.close": "Fermer",
+    "cart.benefitChoice.closeLabel": "Fermer la fenêtre des avantages",
+    "cart.benefitChoice.perkClubTitle":
+      "Votre article Club du mois vous attend",
+    "cart.benefitChoice.perkBirthdayTitle":
+      "Votre cadeau d'anniversaire vous attend",
+    "cart.benefitChoice.perkItemFallback": "Article offert",
+    "cart.benefitChoice.perkAddAtCheckout":
+      "{item} : ajoutez-le directement à votre panier, il s'ajoute à votre avantage.",
+    "cart.benefitChoice.perkAddCta": "Ajouter",
+    "cart.benefitChoice.discountExclusionsTitle":
+      "Le rabais ne s'applique pas à tout le panier",
+    "cart.benefitChoice.discountExclusionsDetail": "Non remisé : {items}.",
+    "checkout.promoReplacesBenefit.title":
+      "Votre avantage sera retiré de cette commande",
+    "checkout.promoReplacesBenefit.notCumulative":
+      "Un code promo ne se cumule avec aucun autre avantage (offre personnalisée, offre pour tous, gain de roue ou de tirage, remise 1re commande).",
+    "checkout.promoReplacesBenefit.detail":
+      "Si vous utilisez ce code promo, votre avantage ne s'appliquera pas à cette commande.",
+    "checkout.promoReplacesBenefit.detailWithGift":
+      "Si vous utilisez ce code promo, votre article offert sera retiré de votre panier.",
+    "checkout.promoReplacesBenefit.keep": "Garder mon avantage",
+    "checkout.promoReplacesBenefit.usePromo": "Utiliser le code promo",
   },
 });
 

@@ -69,16 +69,15 @@ export default function HomeClubSection() {
           </div>
 
           <div className="relative min-h-[390px] overflow-hidden sm:min-h-[480px] lg:min-h-0">
-            <Image src="/HomeHero.jpg" alt="Poutine Courteau généreusement garnie" fill sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover object-[62%_center]" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#151513]/10 via-transparent to-[#151513] lg:bg-gradient-to-r lg:from-[#151513] lg:via-[#151513]/5 lg:to-transparent" />
+            <Image src="/blogue2.jpg" alt="Les classiques Casse-Croûte Courteau : poutine, pizza, burger, frites et club sandwich" fill sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover object-center brightness-[1.04] saturate-[1.06]" />
             <div className="absolute right-5 top-5 rotate-2 border-[5px] border-[#151513] bg-pr px-5 py-4 text-[#151513] shadow-[8px_8px_0_rgba(0,0,0,.35)] sm:right-8 sm:top-8 sm:px-7 sm:py-5">
               <p className="text-[10px] font-black tracking-[.12em] sm:text-xs">AVANTAGE MEMBRE</p>
               <p className="font-bebas-neue text-4xl leading-[.82] sm:text-5xl">UN ARTICLE<br />GRATUIT</p>
               <p className="mt-1 text-[10px] font-black tracking-wide">CHAQUE MOIS</p>
             </div>
-            <div className="absolute bottom-7 left-6 right-6 border-l-4 border-pr pl-4 sm:bottom-10 sm:left-10 lg:left-12">
+            <div className="absolute bottom-6 left-5 right-5 border-l-4 border-pr bg-[#151513]/85 px-4 py-3 backdrop-blur-[2px] sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-md lg:left-10">
               <p className="font-bebas-neue text-3xl leading-none sm:text-4xl">RENTABILISÉ EN 2 COMMANDES</p>
-              <p className="mt-2 max-w-md text-xs text-white/60">Plus vous commandez, plus votre abonnement vous récompense.</p>
+              <p className="mt-1.5 text-xs text-white/85">Plus vous commandez, plus votre abonnement vous récompense.</p>
             </div>
           </div>
         </div>
