@@ -65,7 +65,14 @@ export const calculatePromoEligibleSubtotalForBasket = ({
   }
 
   const eligibleItemsSubtotal = (basketItems || []).reduce((sum, item) => {
-    if (item?.isSmartOfferFreeItem) return sum;
+    if (
+      item?.isSmartOfferFreeItem ||
+      item?.isBundleItem ||
+      item?.isGlobalOfferFreeItem ||
+      item?.isGamificationFreeItem
+    ) {
+      return sum;
+    }
     if (!isBasketItemEligibleForPromo(item, promoCode)) return sum;
     return sum + toSafeNumber(item?.price, 0);
   }, 0);
@@ -73,8 +80,15 @@ export const calculatePromoEligibleSubtotalForBasket = ({
   return roundMoney(eligibleItemsSubtotal, 0);
 };
 
-const isAlreadyFreeBasketItem = (item) =>
-  Boolean(item?.isSmartOfferFreeItem || item?.isSubscriptionFreeItem || item?.isBirthdayFreeItem);
+export const isAlreadyFreeBasketItem = (item) =>
+  Boolean(
+    item?.isSmartOfferFreeItem ||
+    item?.isSubscriptionFreeItem ||
+    item?.isBirthdayFreeItem ||
+    item?.isBundleItem ||
+    item?.isGlobalOfferFreeItem ||
+    item?.isGamificationFreeItem,
+  );
 
 export const calculatePromoDiscountAmountForPromo = (
   promoCode,
@@ -98,20 +112,25 @@ export const calculatePromoDiscountAmountForPromo = (
   }
 
   if (promoCode.type === "free_item") {
-    const freeItemId = String(promoCode.freeItem?._id || promoCode.freeItem || "").trim();
+    const freeItemId = String(
+      promoCode.freeItem?._id || promoCode.freeItem || "",
+    ).trim();
     if (!freeItemId) return 0;
-    
+
     // Un article déjà offert (offre personnalisée, abonnement ou anniversaire) ne peut pas servir
     // d'article gratuit au code promo.
     const matchingItem = basketItems.find(
       (item) =>
         !isAlreadyFreeBasketItem(item) &&
-        String(item?.id || item?.item || "").trim() === freeItemId
+        String(item?.id || item?.item || "").trim() === freeItemId,
     );
 
     if (matchingItem) {
       // Returns the base price (price without customizations)
-      return roundMoney(toSafeNumber(matchingItem.basePrice ?? matchingItem.price, 0), 0);
+      return roundMoney(
+        toSafeNumber(matchingItem.basePrice ?? matchingItem.price, 0),
+        0,
+      );
     }
   }
 
@@ -149,7 +168,9 @@ export const buildPromoExcludedItemsLabel = (items = []) => {
 
 export const validatePromoCodeAgainstBasket = (promoCode, basketItems = []) => {
   if (promoCode?.type === "free_item") {
-    const freeItemId = String(promoCode.freeItem?._id || promoCode.freeItem || "").trim();
+    const freeItemId = String(
+      promoCode.freeItem?._id || promoCode.freeItem || "",
+    ).trim();
     if (!freeItemId) {
       return { isValid: false, message: "Ce code promo est invalide." };
     }
@@ -158,7 +179,7 @@ export const validatePromoCodeAgainstBasket = (promoCode, basketItems = []) => {
     const matchingItem = basketItems.find(
       (item) =>
         !isAlreadyFreeBasketItem(item) &&
-        String(item?.id || item?.item || "").trim() === freeItemId
+        String(item?.id || item?.item || "").trim() === freeItemId,
     );
     if (!matchingItem) {
       return {

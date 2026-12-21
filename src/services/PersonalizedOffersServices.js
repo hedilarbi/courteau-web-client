@@ -19,6 +19,18 @@ const getActiveOffer = async (userId) => {
   }
 };
 
+const getActiveOffersList = async (userId) => {
+  try {
+    const response = await axios.get(`${API_URL}/personalized-offers/active-list/${userId}`, { headers: await getAuthHeaders() });
+    if (response?.status === 200) {
+      return { status: true, data: response?.data };
+    }
+    return { status: false, message: "Error fetching active offers list" };
+  } catch (error) {
+    return { status: false, message: error.message, httpStatus: error?.response?.status };
+  }
+};
+
 const getLastExpiredOffer = async (userId) => {
   try {
     const response = await axios.get(`${API_URL}/personalized-offers/last-expired/${userId}`, { headers: await getAuthHeaders() });
@@ -49,6 +61,7 @@ const logOfferEvent = async (offerId, userId, eventType) => {
 
 export {
   getActiveOffer,
+  getActiveOffersList,
   getLastExpiredOffer,
   logOfferEvent,
 };

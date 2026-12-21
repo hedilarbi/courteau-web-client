@@ -1,5 +1,7 @@
 import React from "react";
 
+export const DEFAULT_CHECKOUT_TIP_PERCENT = 13;
+
 const TipsBlock = ({ setSelectedTip, selectedTip, setTips, tips }) => {
   const tipOptions = [10, 13, 15, 18];
   return (
@@ -11,7 +13,9 @@ const TipsBlock = ({ setSelectedTip, selectedTip, setTips, tips }) => {
         {tipOptions.map((tip) => (
           <button
             key={tip}
-            onClick={() => setSelectedTip(tip)}
+            type="button"
+            aria-pressed={selectedTip === tip}
+            onClick={() => setSelectedTip(selectedTip === tip ? 0 : tip)}
             className={`border border-gray-300 rounded-md p-2 font-semibold focus:outline-none focus:ring-2 focus:ring-pr ${
               selectedTip === tip
                 ? "bg-[#F7A700]/20 border-pr"
@@ -23,6 +27,7 @@ const TipsBlock = ({ setSelectedTip, selectedTip, setTips, tips }) => {
         ))}
       </div>
       <button
+        type="button"
         onClick={() => {
           setSelectedTip("other");
           setTips("");

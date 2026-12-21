@@ -1,6 +1,55 @@
 // Textes d'affichage des offres personnalisées (accueil : modal + bannière), identiques à
 // l'app mobile (HomeScreen.js).
+import { getOfferSourceType } from "@/domain/gamification/gamificationRewardPolicy";
 import { getDeferredActivationLabel, getDiscountExclusionsText } from "./smartOfferHandlers";
+
+const OFFER_SOURCE_HEADINGS = {
+  wheel: "Gain de roue",
+  raffle: "Gain tirage",
+  personalized: "Offre personnalisée",
+};
+
+/** Retourne le titre de source d'une offre ou d'un gain de jeu. */
+export const getOfferSourceHeading = (offer) =>
+  OFFER_SOURCE_HEADINGS[getOfferSourceType(offer)];
+
+/** Texte cohérent de bannière `bonus_basket` (évite le faux « Seuil atteint » sur panier à 0 $). */
+export const formatBonusBasketBannerCopy = ({
+  smartOffer = null,
+  basketSubtotal = 0,
+} = {}) => {
+  const subtotal = Number(basketSubtotal) || 0;
+  const threshold = Number(smartOffer?.bonusThreshold) || 0;
+  const discount = Number(smartOffer?.discountValue) || 0;
+
+  if (subtotal <= 0) {
+    return {
+      reached: false,
+      text: `Ajoutez un article payant au panier pour appliquer votre rabais de ${discount}$`,
+      showProgress: false,
+    };
+  }
+  if (threshold <= 0) {
+    return {
+      reached: true,
+      text: `${discount}$ de rabais actif · Crédit rabais appliqué sur votre commande`,
+      showProgress: false,
+    };
+  }
+  if (subtotal >= threshold) {
+    return {
+      reached: true,
+      text: `Seuil atteint — ${discount}$ de rabais actif`,
+      showProgress: false,
+    };
+  }
+  const missing = Math.max(0, threshold - subtotal).toFixed(2);
+  return {
+    reached: false,
+    text: `Encore ${missing}$ pour obtenir ${discount}$ de rabais`,
+    showProgress: true,
+  };
+};
 
 /** "2j 4h", "3h 12m", "8m 05s" */
 export const formatOfferCountdown = (diffMs) => {
@@ -98,10 +147,25 @@ export const getOfferDetailText = (offer) => {
   }
 };
 
-/** Toutes les offres valent pour une seule commande, sauf le rabais divisé. */
-export const isSingleOrderOffer = (offer) => Boolean(offer) && offer.offerType !== "split_discount";
+/** Retourne true si l'avantage est à usage unique sur 1 seule commande. */
+export const isSingleOrderOffer = (offer) =>
+  Boolean(offer) &&
+  offer.offerType !== "split_discount" &&
+  offer.usageMode !== "unlimited_during_validity";
+
+export const isDurationPassOffer = (offer) =>
+  Boolean(offer) && offer.usageMode === "unlimited_during_validity";
 
 export const SINGLE_ORDER_TEXT = "Cette offre est valable uniquement pour cette commande !";
+
+export const getDurationPassText = (offer) => {
+  const dateLabel = offer?.validUntil
+    ? new Date(offer.validUntil).toLocaleDateString("fr-CA")
+    : "";
+  return dateLabel
+    ? `Pass durée : utilisable sur toutes vos commandes jusqu'au ${dateLabel}.`
+    : "Pass durée : utilisable sur toutes vos commandes pendant sa période de validité.";
+};
 
 /** « Desserts, Boissons et les offres ne sont pas compris dans le rabais. » (même texte que l'app) */
 export const getExcludedCategoriesText = (offer) => getDiscountExclusionsText(offer);

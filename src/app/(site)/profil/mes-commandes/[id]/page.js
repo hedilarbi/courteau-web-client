@@ -3,6 +3,9 @@ import BackButton from "@/components/BackButton";
 import OrderLiveTrackingCard from "@/components/OrderLiveTrackingCard";
 import { getPersonalizedOfferBenefitLabel } from "@/utils/smartOfferDisplay";
 import {
+  computeOrderDisplayTaxes,
+  getOrderItemBadge,
+  getOrderOfferLabel,
   getOrderStatusLabel,
   getOrderStatusTextClass,
   getPaymentMethodLabel,
@@ -232,6 +235,18 @@ const Page = () => {
   const personalizedOfferSavedAmount = isPersonalizedGiftOffer
     ? Math.max(0, toSafeNumber(personalizedGiftOrderItem?.basePrice, 0) - toSafeNumber(personalizedGiftOrderItem?.price, 0))
     : personalizedOfferSubtotalDiscount;
+  const orderOfferHeading = getOrderOfferLabel(personalizedOffer);
+  const {
+    tps: displayTps,
+    tvq: displayTvq,
+    subTotalAfterDiscount: displaySubTotalAfterDiscount,
+  } = computeOrderDisplayTaxes(order);
+  const hasAnyOrderDiscount =
+    displaySubTotalAfterDiscount < toSafeNumber(order?.sub_total, 0) ||
+    isFirstOrderDiscountApplied ||
+    showSubscriptionDiscountInfo ||
+    personalizedOfferSubtotalDiscount > 0 ||
+    Boolean(order?.promoCode);
 
   return (
     <div className="md:mt-28 mt-20  min-h-[80vh]  bg-[#F3F4F6] p-4 pb-20">
@@ -256,10 +271,12 @@ const Page = () => {
                 <div>
                   <span className="font-semibold text-pr-500">Type :</span>{" "}
                   <span className="text-pr-700">
-                    {order.type === "pick up" ? "À emporter" : "Livraison"}
+                    {order.type === "pick up" || order.type === "pickup"
+                      ? "À emporter"
+                      : "Livraison"}
                   </span>
                 </div>
-                {order.type === "pick up" && (
+                {order.payment_method && (
                   <div>
                     <span className="font-semibold text-pr-500">
                       Mode de paiement :
@@ -335,6 +352,23 @@ const Page = () => {
                             </span>
                           ) : null}
                         </p>
+                        {(() => {
+                          const itemBadge = getOrderItemBadge(item, personalizedOffer);
+                          if (!itemBadge) return null;
+                          const badgeStyle =
+                            itemBadge.variant === "bundle"
+                              ? "bg-black text-[#F7A600]"
+                              : itemBadge.variant === "global_offer"
+                              ? "bg-emerald-700 text-white"
+                              : "bg-amber-500 text-black";
+                          return (
+                            <span
+                              className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badgeStyle}`}
+                            >
+                              {itemBadge.label}
+                            </span>
+                          );
+                        })()}
                       </div>
                       <div className="font-inter font-semibold">
                         {toSafeNumber(item?.price).toFixed(2)} $
@@ -490,7 +524,7 @@ const Page = () => {
 
           {personalizedOffer && (
             <div className="shadow-lg bg-white p-6 rounded-xl mb-6 border-l-4 border-[#F7A600]">
-              <p className="text-lg font-bold mb-2">Offre personnalisée</p>
+              <p className="text-lg font-bold mb-2">{orderOfferHeading}</p>
               {personalizedOffer.notificationTitle && (
                 <p className="font-semibold">{personalizedOffer.notificationTitle}</p>
               )}
@@ -538,7 +572,7 @@ const Page = () => {
               )}
               {personalizedOfferSubtotalDiscount > 0 && (
                 <div className="flex justify-between">
-                  <span className="font-semibold text-pr-500">Offre personnalisée</span>
+                  <span className="font-semibold text-pr-500">{orderOfferHeading}</span>
                   <span className="text-red-600">-${personalizedOfferSubtotalDiscount.toFixed(2)}</span>
                 </div>
               )}
@@ -550,7 +584,7 @@ const Page = () => {
                       ? `-${order.promoCode.percent}%`
                       : order.promoCode.amount
                       ? `-${order.promoCode.amount.toFixed(2)}$`
-                      : "Article grauit"}
+                      : "Article gratuit"}
                     )
                   </span>
                   <span className="text-pr-700">
@@ -558,16 +592,26 @@ const Page = () => {
                   </span>
                 </div>
               )}
+              {hasAnyOrderDiscount && (
+                <div className="flex justify-between">
+                  <span className="font-semibold text-pr-500">
+                    Sous-total après remise
+                  </span>
+                  <span className="text-pr-700">
+                    ${displaySubTotalAfterDiscount.toFixed(2)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="font-semibold text-pr-500">TPS (5%) </span>
                 <span className="text-pr-700">
-                  ${(order.sub_total * 0.05).toFixed(2)}
+                  ${displayTps.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="font-semibold text-pr-500">TVQ (9.975%)</span>
                 <span className="text-pr-700">
-                  ${(order.sub_total * 0.09975).toFixed(2)}
+                  ${displayTvq.toFixed(2)}
                 </span>
               </div>
               {order.tip > 0 && (
@@ -595,7 +639,7 @@ const Page = () => {
               <div className="mt-4 border-t border-pr-200 pt-4 flex justify-between items-center">
                 <span className="font-bold text-pr-600 text-lg">Total</span>
                 <span className="text-pr-900 font-extrabold text-lg">
-                  $ {order.total_price.toFixed(2)}
+                  ${order.total_price.toFixed(2)}
                 </span>
               </div>
             </div>

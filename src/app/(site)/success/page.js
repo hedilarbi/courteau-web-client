@@ -43,6 +43,14 @@ const SuccessPage = () => {
             Voir mes commandes
           </Link>
         </div>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <Link
+            href="/gamification"
+            className="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+          >
+            🎁 Commande passée ? Vérifiez si un tour cadeau vous attend sur la Roue Courteau →
+          </Link>
+        </div>
       </div>
     </div>
   );

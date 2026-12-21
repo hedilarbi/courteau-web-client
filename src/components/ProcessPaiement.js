@@ -27,9 +27,7 @@ const ProcessPaiement = ({
   orderDiscountPercent,
   effectiveDeliveryFee,
   referralDiscountApplied,
-  isZeroTotalSubscriptionOrder,
-  isZeroTotalReferralOrder,
-  isZeroTotalPromoOrder,
+  globalOfferId = null,
   setPromoCodeData,
   setPromoCodeIsValid,
   setPromoCodeError,
@@ -275,9 +273,7 @@ const ProcessPaiement = ({
             orderDiscountPercent={orderDiscountPercent}
             effectiveDeliveryFee={effectiveDeliveryFee}
             referralDiscountApplied={referralDiscountApplied}
-            isZeroTotalSubscriptionOrder={isZeroTotalSubscriptionOrder}
-            isZeroTotalReferralOrder={isZeroTotalReferralOrder}
-            isZeroTotalPromoOrder={isZeroTotalPromoOrder}
+            globalOfferId={globalOfferId}
             setPromoCodeData={setPromoCodeData}
             setPromoCodeIsValid={setPromoCodeIsValid}
             setPromoCodeError={setPromoCodeError}
@@ -310,9 +306,7 @@ const ProcessPaiement = ({
           orderDiscountPercent={orderDiscountPercent}
           effectiveDeliveryFee={effectiveDeliveryFee}
           referralDiscountApplied={referralDiscountApplied}
-          isZeroTotalSubscriptionOrder={isZeroTotalSubscriptionOrder}
-          isZeroTotalReferralOrder={isZeroTotalReferralOrder}
-          isZeroTotalPromoOrder={isZeroTotalPromoOrder}
+          globalOfferId={globalOfferId}
           setPromoCodeData={setPromoCodeData}
           setPromoCodeIsValid={setPromoCodeIsValid}
           setPromoCodeError={setPromoCodeError}

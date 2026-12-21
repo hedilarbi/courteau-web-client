@@ -17,6 +17,7 @@ const ResumeBlock = ({
   subscriptionDiscountAmount,
   promoDiscountAmount,
   smartOfferDiscountAmount,
+  smartOfferSourceLabel = "Offre personnalisée",
   referralDiscountApplied,
 }) => {
   return (
@@ -53,26 +54,13 @@ const ResumeBlock = ({
         )}
         {smartOfferDiscountAmount > 0 && (
           <div className="flex justify-between text-green-700">
-            <span className="font-inter">Offre personnalisée</span>
+            <span className="font-inter">{smartOfferSourceLabel}</span>
             <span className="font-inter font-semibold">
               -${smartOfferDiscountAmount.toFixed(2)}
             </span>
           </div>
         )}
 
-        {(firstOrderDiscountAllowed ||
-          subscriptionDiscountAmount > 0 ||
-          smartOfferDiscountAmount > 0 ||
-          (promoCodeAllowed && promoCodeData && promoCodeIsValid)) && (
-          <div className="flex justify-between">
-            <span className="font-inter text-gray-700">
-              Sous total après remise
-            </span>
-            <span className="font-inter font-semibold text-gray-900">
-              ${Number(subTotalWithDiscount || 0).toFixed(2)}
-            </span>
-          </div>
-        )}
         {promoCodeAllowed && promoCodeData && promoCodeIsValid && (
           <div>
             <div className="flex justify-between">
@@ -93,10 +81,26 @@ const ResumeBlock = ({
                   : promoCodeData.type === "amount"
                   ? "-$" + Number(promoDiscountAmount || 0).toFixed(2)
                   : promoCodeData.type === "free_item"
-                  ? "Offert"
+                  ? Number(promoDiscountAmount || 0) > 0
+                    ? "Offert (-$" + Number(promoDiscountAmount).toFixed(2) + ")"
+                    : "Offert"
                   : ""}
               </span>
             </div>
+          </div>
+        )}
+
+        {(firstOrderDiscountAllowed ||
+          subscriptionDiscountAmount > 0 ||
+          smartOfferDiscountAmount > 0 ||
+          (promoCodeAllowed && promoCodeData && promoCodeIsValid)) && (
+          <div className="flex justify-between">
+            <span className="font-inter text-gray-700">
+              Sous-total après remise
+            </span>
+            <span className="font-inter font-semibold text-gray-900">
+              ${Number(subTotalWithDiscount || 0).toFixed(2)}
+            </span>
           </div>
         )}
         {deliveryMode === "delivery" && Number(deliveryFee || 0) > 0 && (

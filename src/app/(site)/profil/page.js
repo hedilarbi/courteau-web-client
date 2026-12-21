@@ -7,7 +7,7 @@ import React, { useEffect } from "react";
 import { FaClockRotateLeft, FaUsers, FaCopy, FaCreditCard } from "react-icons/fa6";
 import { FaHeart } from "react-icons/fa";
 import { MdLocationPin, MdWorkspacePremium } from "react-icons/md";
-import { IoChevronForwardOutline } from "react-icons/io5";
+import { IoChevronForwardOutline, IoGiftSharp, IoTicketSharp } from "react-icons/io5";
 import { useRouter } from "next/navigation";
 import { GiTrophyCup } from "react-icons/gi";
 
@@ -123,13 +123,41 @@ const Page = () => {
         </Link>
         <Link
           href="/profil/mes-cartes"
-          className="flex items-center gap-2 p-3"
+          className="flex items-center gap-2 p-3 border-b border-gray-300"
         >
           <div className="md:w-10 md:h-10 h-8 w-8 text-[#0284c7] rounded-md overflow-hidden flex items-center justify-center bg-[#e0f2fe]">
             <FaCreditCard />
           </div>
           <p className="text-sm font-bold text-black font-inter flex-1">
             Mes cartes bancaires
+          </p>
+          <div className="text-[#9ca3af]">
+            <IoChevronForwardOutline />
+          </div>
+        </Link>
+        <Link
+          href="/profil/mes-bundles"
+          className="flex items-center gap-2 p-3 border-b border-gray-300"
+        >
+          <div className="md:w-10 md:h-10 h-8 w-8 text-amber-700 rounded-md overflow-hidden flex items-center justify-center bg-amber-100">
+            <IoTicketSharp />
+          </div>
+          <p className="text-sm font-bold text-black font-inter flex-1">
+            Mes Bundles
+          </p>
+          <div className="text-[#9ca3af]">
+            <IoChevronForwardOutline />
+          </div>
+        </Link>
+        <Link
+          href="/gamification"
+          className="flex items-center gap-2 p-3"
+        >
+          <div className="md:w-10 md:h-10 h-8 w-8 text-indigo-700 rounded-md overflow-hidden flex items-center justify-center bg-indigo-100">
+            <IoGiftSharp />
+          </div>
+          <p className="text-sm font-bold text-black font-inter flex-1">
+            Roues &amp; Tirages au sort
           </p>
           <div className="text-[#9ca3af]">
             <IoChevronForwardOutline />

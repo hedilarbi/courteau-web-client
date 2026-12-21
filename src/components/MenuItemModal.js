@@ -7,6 +7,7 @@ import { getMenuItem } from "@/services/FoodServices";
 
 import Image from "next/image";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { AiOutlineClose } from "react-icons/ai";
 import { FaRulerCombined, FaCartPlus } from "react-icons/fa";
@@ -16,6 +17,10 @@ import { IoChatbubble } from "react-icons/io5";
 import ItemLoadingSkeleton from "./ItemLoadingSkeleton";
 import LikeButton from "./LikeButton";
 import { useUser } from "@/context/UserContext";
+import {
+  isSameItemSize,
+  resolveBundleCreditAfterEdit,
+} from "@/domain/bundles/bundleCreditEditPolicy";
 const parseRuleValue = (value) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
@@ -93,6 +98,16 @@ const MenuItemModal = ({
   const isExistingSmartOfferFreeItemFlow = Boolean(
     itemFromBasket?.isSmartOfferFreeItem
   );
+  const isEditingGamificationGift = Boolean(
+    itemFromBasket?.isGamificationFreeItem
+  );
+  const isEditingGlobalGift = Boolean(itemFromBasket?.isGlobalOfferFreeItem);
+  const effectiveLockedSize =
+    lockedSize ||
+    itemFromBasket?.lockedSize ||
+    (isEditingGamificationGift || isEditingGlobalGift
+      ? itemFromBasket?.size?.size || itemFromBasket?.size || ""
+      : "");
   const isRewardFlow = Boolean(reward);
   const isFreeItemFlow =
     Boolean(isSubscriptionFreeItem) ||
@@ -101,6 +116,8 @@ const MenuItemModal = ({
     isExistingBirthdayFreeItemFlow ||
     Boolean(isSmartOfferFreeItem) ||
     isExistingSmartOfferFreeItemFlow ||
+    isEditingGamificationGift ||
+    isEditingGlobalGift ||
     isRewardFlow;
   const usingCustomizationGroup = customizationGroups.length > 0;
 
@@ -108,6 +125,7 @@ const MenuItemModal = ({
     addToBasket,
     addRewardToBasket,
     removeFromBasket,
+    removeBundleCreditFromItem,
     updateItemInBasket,
   } = useBasket();
   const { removePoints } = useUser();
@@ -127,7 +145,7 @@ const MenuItemModal = ({
           ? response.data.prices
           : [];
 
-        const configuredSize = String(lockedSize || "").trim().toLowerCase();
+        const configuredSize = String(effectiveLockedSize || "").trim().toLowerCase();
         const lockedPrice = configuredSize
           ? fetchedPrices.find(
               (priceOption) =>
@@ -194,7 +212,7 @@ const MenuItemModal = ({
     } finally {
       setLoading(false);
     }
-  }, [itemFromBasket, itemId, lockedSize]);
+  }, [itemFromBasket, itemId, effectiveLockedSize]);
 
   const selectedGroupItems = useMemo(() => {
     if (!usingCustomizationGroup) return [];
@@ -242,10 +260,15 @@ const MenuItemModal = ({
   const calculateTotalPrice = useCallback(() => {
     const baseSizePrice = Number(selectedSize?.price) || 0;
     const extraCustomizationTotal = getCustomizationExtraTotal();
-    return isFreeItemFlow
-      ? extraCustomizationTotal
-      : baseSizePrice + extraCustomizationTotal;
-  }, [getCustomizationExtraTotal, isFreeItemFlow, selectedSize?.price]);
+    if (isFreeItemFlow) return extraCustomizationTotal;
+    if (
+      itemFromBasket?.isBundleItem &&
+      isSameItemSize(itemFromBasket.size, selectedSize)
+    ) {
+      return extraCustomizationTotal;
+    }
+    return baseSizePrice + extraCustomizationTotal;
+  }, [getCustomizationExtraTotal, isFreeItemFlow, itemFromBasket?.isBundleItem, itemFromBasket?.size, selectedSize]);
   const handleCustomizationChange = (categoryName, itemId) => {
     let copy = { ...categorizedCustomization };
     copy[categoryName] = copy[categoryName].map((element) => {
@@ -403,9 +426,18 @@ const MenuItemModal = ({
       toast.success("Article ajouté au panier !");
       setShowMenuItemModal(false);
     } else {
+      const bundleCredit = resolveBundleCreditAfterEdit({
+        basketItem: itemFromBasket,
+        nextSize: selectedSize,
+        extrasTotal: extraCustomizationTotal,
+        fullPrice: itemPriceForBasket,
+      });
+      if (itemFromBasket?.isBundleItem && !bundleCredit.keepsBundleCredit) {
+        removeBundleCreditFromItem(itemFromBasket.uid);
+      }
       updateItemInBasket({
         uid: itemFromBasket.uid,
-        price: itemPriceForBasket,
+        price: bundleCredit.price,
         basePrice: baseItemPrice,
         originalPrice: totalItemPrice,
         category: item?.category?._id || item?.category || null,
@@ -425,6 +457,17 @@ const MenuItemModal = ({
           Boolean(isBirthdayFreeItem) || isExistingBirthdayFreeItemFlow,
         isSmartOfferFreeItem:
           Boolean(isSmartOfferFreeItem) || isExistingSmartOfferFreeItemFlow,
+        isGamificationFreeItem: isEditingGamificationGift,
+        gamificationOfferId: itemFromBasket?.gamificationOfferId || null,
+        gamificationSource: itemFromBasket?.gamificationSource || null,
+        isGlobalOfferFreeItem: isEditingGlobalGift,
+        globalOfferId: itemFromBasket?.globalOfferId || null,
+        isBundleItem: Boolean(itemFromBasket?.isBundleItem && bundleCredit.keepsBundleCredit),
+        userBundleId:
+          itemFromBasket?.isBundleItem && bundleCredit.keepsBundleCredit
+            ? itemFromBasket.userBundleId
+            : null,
+        lockedSize: effectiveLockedSize || null,
         size: selectedSize,
         customization: selectedItems,
         comment: comment,
@@ -439,11 +482,11 @@ const MenuItemModal = ({
     }
   }, [fetchItem, itemId, showMenuItemModal]);
 
-  if (!showMenuItemModal) return null;
+  if (!showMenuItemModal || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
-      className={`h-screen bg-[#F3F4F6] fixed inset-0 z-40 w-full md:px-14 px-4  overflow-y-auto text-black duration-400 ease-in-out ${showMenuItemModal ? "" : "translate-y-[100%]"
+      className={`h-screen bg-[#F3F4F6] fixed inset-0 z-[60] w-full md:px-14 px-4  overflow-y-auto text-black duration-400 ease-in-out ${showMenuItemModal ? "" : "translate-y-[100%]"
         } `}
     >
       <div className="flex justify-end py-4">
@@ -520,9 +563,9 @@ const MenuItemModal = ({
                         }`}
                       onClick={() => setSelectedSize(price)}
                       disabled={
-                        Boolean(lockedSize) &&
+                        Boolean(effectiveLockedSize) &&
                         String(price?.size || "").trim().toLowerCase() !==
-                          String(lockedSize).trim().toLowerCase()
+                          String(effectiveLockedSize).trim().toLowerCase()
                       }
                     >
                       <span className="md:text-lg text-xs font-inter font-semibold  capitalize">
@@ -684,7 +727,8 @@ const MenuItemModal = ({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 };
 

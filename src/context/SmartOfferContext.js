@@ -12,35 +12,58 @@ import { usePathname } from "next/navigation";
 import { useUser } from "./UserContext";
 import {
   getActiveOffer,
+  getActiveOffersList,
   getLastExpiredOffer,
   logOfferEvent,
 } from "@/services/PersonalizedOffersServices";
+import {
+  resolveSelectedOffer,
+  shouldAutoOpenSmartOfferModal,
+} from "@/domain/gamification/gamificationRewardPolicy";
 
 const SmartOfferContext = createContext(null);
 const DISABLED_OFFER_KEY = "web_disabledOfferId";
+const SELECTED_OFFER_KEY = "web_selectedOfferId";
+const CHOSEN_BENEFIT_KEY = "web_chosenBenefitKey";
 
-const readDisabledOfferId = () => {
+const readStorageKey = (key) => {
   try {
-    return localStorage.getItem(DISABLED_OFFER_KEY) || null;
+    return localStorage.getItem(key) || null;
   } catch (_) {
     return null;
   }
 };
 
+const writeStorageKey = (key, value) => {
+  try {
+    if (value) localStorage.setItem(key, String(value));
+    else localStorage.removeItem(key);
+  } catch (_) {}
+};
+
 export function SmartOfferProvider({ children }) {
   const { user } = useUser();
   const [smartOffer, setSmartOfferState] = useState(null);
+  const [availableOffers, setAvailableOffers] = useState([]);
+  const [selectedOfferId, setSelectedOfferId] = useState(null);
   // Offre expirée : reste affichée ("Offre expirée") tant qu'aucune nouvelle offre n'est active.
   const [expiredOffer, setExpiredOffer] = useState(null);
   // Désactivation manuelle (checkout) liée à UNE offre : survit aux changements de page et
   // aux rechargements, mais ne s'applique jamais à une nouvelle offre.
   const [disabledOfferId, setDisabledOfferId] = useState(null);
+  // Avantage choisi dans le panier (ADR 0016 du serveur : un seul avantage au choix par commande).
+  const [chosenBenefitKey, setChosenBenefitKey] = useState(null);
   const [showSmartOfferModal, setShowSmartOfferModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const shownOfferIdRef = useRef(null);
+  const selectedOfferIdRef = useRef(null);
 
   useEffect(() => {
-    setDisabledOfferId(readDisabledOfferId());
+    setDisabledOfferId(readStorageKey(DISABLED_OFFER_KEY));
+    setChosenBenefitKey(readStorageKey(CHOSEN_BENEFIT_KEY));
+    const storedSelected = readStorageKey(SELECTED_OFFER_KEY);
+    setSelectedOfferId(storedSelected);
+    selectedOfferIdRef.current = storedSelected;
   }, []);
 
   const openModalOnce = (offerId) => {
@@ -54,28 +77,56 @@ export function SmartOfferProvider({ children }) {
     if (!userId) return;
     if (!silent) setLoading(true);
     try {
-      const res = await getActiveOffer(userId);
-      const offer = res.status && res.data?._id ? res.data : null;
+      const listRes = await getActiveOffersList(userId);
+      let offers = [];
+      let defaultOffer = null;
+      if (listRes.status && listRes.data) {
+        offers = Array.isArray(listRes.data.offers) ? listRes.data.offers : [];
+        defaultOffer = listRes.data.defaultOffer || null;
+      } else if (listRes.httpStatus === 404) {
+        const res = await getActiveOffer(userId);
+        defaultOffer = res.status && res.data?._id ? res.data : null;
+        offers = defaultOffer ? [defaultOffer] : [];
+      }
+
+      setAvailableOffers(offers);
+      const chosen = resolveSelectedOffer({
+        offers,
+        preferredOfferId: selectedOfferIdRef.current,
+        fallbackOffer: defaultOffer,
+      });
       const stillValid =
-        offer && (!offer.validUntil || new Date(offer.validUntil).getTime() > Date.now());
+        chosen && (!chosen.validUntil || new Date(chosen.validUntil).getTime() > Date.now());
 
       if (stillValid) {
-        setSmartOfferState(offer);
-        setExpiredOffer(null);
-        if (shownOfferIdRef.current !== String(offer._id)) {
-          logOfferEvent(offer._id, userId, "viewed").catch(() => {});
+        if (
+          selectedOfferIdRef.current &&
+          !offers.some((o) => String(o?._id) === String(selectedOfferIdRef.current))
+        ) {
+          selectedOfferIdRef.current = null;
+          setSelectedOfferId(null);
+          writeStorageKey(SELECTED_OFFER_KEY, null);
         }
-        openModalOnce(offer._id);
+        setSmartOfferState(chosen);
+        setExpiredOffer(null);
+        if (shownOfferIdRef.current !== String(chosen._id)) {
+          logOfferEvent(chosen._id, userId, "viewed").catch(() => {});
+        }
+        if (shouldAutoOpenSmartOfferModal(chosen)) {
+          openModalOnce(chosen._id);
+        }
         return;
       }
 
       setSmartOfferState(null);
-      const lastExpired = offer || (await getLastExpiredOffer(userId))?.data;
+      const lastExpired = chosen || (await getLastExpiredOffer(userId))?.data;
       setExpiredOffer(lastExpired?._id ? lastExpired : null);
       if (lastExpired?._id) openModalOnce(lastExpired._id);
     } catch (_) {
-      // Rafraîchissement silencieux raté (réseau) : on garde l'offre déjà affichée.
-      if (!silent) setSmartOfferState(null);
+      if (!silent) {
+        setSmartOfferState(null);
+        setAvailableOffers([]);
+      }
     } finally {
       if (!silent) setLoading(false);
     }
@@ -87,12 +138,11 @@ export function SmartOfferProvider({ children }) {
       fetchSmartOffer(userId);
     } else {
       setSmartOfferState(null);
+      setAvailableOffers([]);
       setExpiredOffer(null);
     }
   }, [user?._id, user?.id, fetchSmartOffer]);
 
-  // Comme l'app (retour sur l'accueil / app rouverte) : l'offre est rechargée quand l'onglet
-  // redevient visible et à chaque retour sur la page d'accueil (nouvelle offre, offre utilisée…).
   const pathname = usePathname();
   const lastSilentRefreshRef = useRef(0);
   const silentRefresh = useCallback(() => {
@@ -119,11 +169,14 @@ export function SmartOfferProvider({ children }) {
   useEffect(() => {
     const previous = previousPathnameRef.current;
     previousPathnameRef.current = pathname;
-    // Premier rendu : déjà couvert par le chargement initial.
-    if (pathname === "/" && previous !== "/") silentRefresh();
+    if (
+      ["/", "/checkout", "/gamification"].includes(pathname) &&
+      previous !== pathname
+    ) {
+      silentRefresh();
+    }
   }, [pathname, silentRefresh]);
 
-  // L'offre expire pendant la navigation : elle passe en "expirée" (affichée, plus utilisable).
   useEffect(() => {
     if (!smartOffer?.validUntil) return undefined;
     const remaining = new Date(smartOffer.validUntil).getTime() - Date.now();
@@ -135,7 +188,6 @@ export function SmartOfferProvider({ children }) {
       expire();
       return undefined;
     }
-    // setTimeout est limité à ~24,8 jours : au-delà, on revérifiera au prochain rendu.
     const timer = setTimeout(expire, Math.min(remaining, 2147483000));
     return () => clearTimeout(timer);
   }, [smartOffer]);
@@ -144,49 +196,72 @@ export function SmartOfferProvider({ children }) {
     smartOffer?._id && disabledOfferId === String(smartOffer._id)
   );
 
+  const selectSmartOffer = useCallback((offer) => {
+    if (!offer?._id) return;
+    const idStr = String(offer._id);
+    selectedOfferIdRef.current = idStr;
+    setSelectedOfferId(idStr);
+    writeStorageKey(SELECTED_OFFER_KEY, idStr);
+    setDisabledOfferId(null);
+    writeStorageKey(DISABLED_OFFER_KEY, null);
+    setSmartOfferState(offer);
+    setAvailableOffers((prev) =>
+      prev.some((o) => String(o?._id) === idStr) ? prev : [offer, ...prev],
+    );
+  }, []);
+
   const deactivateSmartOffer = useCallback(() => {
     if (!smartOffer?._id) return;
     setDisabledOfferId(String(smartOffer._id));
-    try {
-      localStorage.setItem(DISABLED_OFFER_KEY, String(smartOffer._id));
-    } catch (_) {}
+    writeStorageKey(DISABLED_OFFER_KEY, String(smartOffer._id));
   }, [smartOffer?._id]);
 
   const activateSmartOffer = useCallback(() => {
     setDisabledOfferId(null);
-    try {
-      localStorage.removeItem(DISABLED_OFFER_KEY);
-    } catch (_) {}
+    writeStorageKey(DISABLED_OFFER_KEY, null);
+  }, []);
+
+  const chooseBenefit = useCallback((key) => {
+    const normalized = key ? String(key) : null;
+    setChosenBenefitKey(normalized);
+    writeStorageKey(CHOSEN_BENEFIT_KEY, normalized);
   }, []);
 
   const clearSmartOffer = useCallback(() => {
     setSmartOfferState(null);
+    setAvailableOffers([]);
     setExpiredOffer(null);
     shownOfferIdRef.current = null;
+    selectedOfferIdRef.current = null;
+    setSelectedOfferId(null);
     setDisabledOfferId(null);
-    try {
-      localStorage.removeItem(DISABLED_OFFER_KEY);
-    } catch (_) {}
+    writeStorageKey(DISABLED_OFFER_KEY, null);
+    writeStorageKey(SELECTED_OFFER_KEY, null);
+    setChosenBenefitKey(null);
+    writeStorageKey(CHOSEN_BENEFIT_KEY, null);
   }, []);
 
   return (
     <SmartOfferContext.Provider
       value={{
         smartOffer,
+        availableOffers,
+        selectedOfferId,
         expiredOffer,
-        // Offre utilisable (existe ET pas désactivée manuellement) : ce que lisent panier,
-        // checkout, menu… Le checkout lit aussi `smartOfferAvailable` (brut) pour proposer
-        // de réactiver une offre désactivée.
         smartOfferActivated: Boolean(smartOffer) && !smartOfferManuallyDisabled,
         smartOfferAvailable: Boolean(smartOffer),
         smartOfferManuallyDisabled,
         showSmartOfferModal,
         setShowSmartOfferModal,
         loading,
+        selectSmartOffer,
         activateSmartOffer,
         deactivateSmartOffer,
         clearSmartOffer,
-        refetchSmartOffer: () => fetchSmartOffer(user?._id || user?.id),
+        chosenBenefitKey,
+        chooseBenefit,
+        refetchSmartOffer: (options) =>
+          fetchSmartOffer(user?._id || user?.id, options),
       }}
     >
       {children}
