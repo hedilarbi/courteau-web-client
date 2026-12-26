@@ -36,9 +36,12 @@ export async function generateStaticParams() {
 // Métadonnées SEO par offre (Canada / fr-CA / CAD)
 export async function generateMetadata({ params }) {
   const { slug: offerSlug } = await params;
+  // Le segment arrive encodé (ex. « %C3%A9 ») : fetchOffer le ré-encode, il faut donc le décoder
+  // d'abord, sinon les offres avec accents sont introuvables (titre « Offre introuvable » + noindex).
+  const slug = decodeURIComponent(offerSlug);
   const base = SITE_URL;
   const brand = "Casse-Croûte Courteau";
-  const offer = await fetchOffer(offerSlug);
+  const offer = await fetchOffer(slug);
 
   if (!offer) {
     return {
@@ -52,7 +55,7 @@ export async function generateMetadata({ params }) {
   const desc =
     (offer.description && offer.description.slice(0, 160)) ||
     `Profitez de l’offre ${name} chez ${brand}. Commandez en ligne.`;
-  const url = `${base}/menu/offres/${offer.slug ?? params.slug}`;
+  const url = `${base}/menu/offres/${offer.slug ?? slug}`;
   const img = offer.image?.startsWith("http")
     ? offer.image
     : `${base}${offer.image ?? ""}`;
