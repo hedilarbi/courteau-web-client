@@ -184,7 +184,7 @@ export default function EmailVerificationModal() {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  if (!open || !user?._id || showSmartOfferModal) return null;
+  if (!open || !user?._id) return null;
 
   const isEmailChanged =
     normalizeEmail(email).length > 0 &&
