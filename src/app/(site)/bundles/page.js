@@ -2,9 +2,9 @@ import React from "react";
 import BundlesCatalogClient from "@/components/bundles/BundlesCatalogClient";
 
 export const metadata = {
-  title: "Bundles | Casse-Croûte Courteau",
+  title: "Forfaits | Casse-Croûte Courteau",
   description:
-    "Découvrez nos carnets prépayés et économisez sur vos plats préférés.",
+    "Découvrez nos forfaits et économisez sur vos plats préférés.",
 };
 
 export default function BundlesPage() {

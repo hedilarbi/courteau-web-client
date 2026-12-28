@@ -65,7 +65,7 @@ export const AdvantagesBundlesAndClubSection = ({
     <div className="rounded-2xl border border-[#ECE5D9] bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-bebas-neue text-2xl text-slate-900">
-          <FaTicketAlt className="text-amber-600" size={16} /> Mes bundles
+          <FaTicketAlt className="text-amber-600" size={16} /> Mes forfaits
           actifs
         </h2>
         <Link
@@ -78,8 +78,8 @@ export const AdvantagesBundlesAndClubSection = ({
       {bundles.length === 0 ? (
         <p className="mt-2 text-xs text-slate-500">
           {isLoggedIn
-            ? "Aucun crédit bundle actif actuellement."
-            : "Connectez-vous pour retrouver vos carnets prépayés."}
+            ? "Aucun crédit forfait actif actuellement."
+            : "Connectez-vous pour retrouver vos forfaits."}
         </p>
       ) : (
         <div className="mt-3 space-y-2.5">
@@ -94,7 +94,7 @@ export const AdvantagesBundlesAndClubSection = ({
                 className="block rounded-xl border border-amber-200 bg-amber-50/50 p-3 hover:border-pr"
               >
                 <p className="text-sm font-extrabold text-slate-900">
-                  {b.bundleName || b.bundle?.name || "Carnet Bundle"}
+                  {b.bundleName || b.bundle?.name || "Forfait"}
                 </p>
                 <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-600">
                   {items.map((it, i) => (

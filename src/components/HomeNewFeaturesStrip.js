@@ -58,7 +58,7 @@ const HomeNewFeaturesStrip = () => {
             </div>
             <div>
               <p className="text-sm font-extrabold text-[#1a1714]">
-                Carnets Bundles ({bundlesCount})
+                Forfaits ({bundlesCount})
               </p>
               <p className="text-xs text-[#6e6659]">
                 Achetez à l&apos;avance et payez vos articles par crédit.

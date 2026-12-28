@@ -36,7 +36,7 @@ const BundleCheckoutInner = ({ bundle, onSuccess, onClose }) => {
     const confirmRes = await confirmBundlePurchase(bundle._id, intentId);
     setIsPaying(false);
     if (!confirmRes.status) {
-      setError(confirmRes.message || "Confirmation du bundle échouée.");
+      setError(confirmRes.message || "Confirmation du forfait échouée.");
       return;
     }
     setPendingPaymentIntentId(null);
@@ -114,7 +114,7 @@ const BundleCheckoutInner = ({ bundle, onSuccess, onClose }) => {
       {pendingPaymentIntentId && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
           Votre carte a déjà été débitée, mais la connexion a été interrompue.
-          Cliquez ci-dessous pour finaliser l&apos;ajout de votre bundle sans
+          Cliquez ci-dessous pour finaliser l&apos;ajout de votre forfait sans
           nouveau débit.
         </div>
       )}

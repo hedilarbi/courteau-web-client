@@ -2,7 +2,7 @@ import React from "react";
 import BundleWalletClient from "@/components/bundles/BundleWalletClient";
 
 export const metadata = {
-  title: "Mes Bundles | Casse-Croûte Courteau",
+  title: "Mes Forfaits | Casse-Croûte Courteau",
 };
 
 export default function MyBundlesPage() {

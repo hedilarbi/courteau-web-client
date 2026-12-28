@@ -79,7 +79,7 @@ const BundleWalletCard = ({ ub, onUseCredit }) => {
           <IoTicketSharp className="text-amber-600" size={20} />
           <div>
             <h2 className="text-lg font-extrabold text-slate-900">
-              {ub.bundleSnapshot?.name || "Bundle"}
+              {ub.bundleSnapshot?.name || "Forfait"}
             </h2>
             <p className="text-[11px] text-slate-500">
               {summary.remainingCredits} / {summary.totalCredits} crédits restants
@@ -159,7 +159,7 @@ const BundleWalletClient = () => {
     const item = credit.item || {};
     addToBasket({
       id: String(item._id || credit.item),
-      name: item.name || credit.itemName || "Article bundle",
+      name: item.name || credit.itemName || "Article forfait",
       image: item.image || "",
       size: credit.size || "",
       price: 0,
@@ -170,7 +170,7 @@ const BundleWalletClient = () => {
       userBundleId: String(ub._id),
       comment: "",
     });
-    toast.success(`${item.name || "Article"} ajouté avec crédit bundle (0 $)`);
+    toast.success(`${item.name || "Article"} ajouté avec crédit forfait (0 $)`);
     router.push("/checkout");
   };
 
@@ -187,23 +187,23 @@ const BundleWalletClient = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-black p-5 text-white">
         <div>
           <h1 className="font-bebas-neue text-3xl text-white">
-            Mes Bundles Prépayés
+            Mes Forfaits
           </h1>
           <p className="text-xs text-gray-300">
-            Ajoutez directement un article couvert par votre carnet à 0 $.
+            Ajoutez directement un article couvert par votre forfait à 0 $.
           </p>
         </div>
         <Link
           href="/bundles"
           className="rounded-xl bg-pr px-4 py-2 text-xs font-extrabold text-black hover:brightness-95"
         >
-          Acheter un autre bundle
+          Acheter un autre forfait
         </Link>
       </div>
 
       {wallets.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
-          Vous n&apos;avez pas encore de bundle actif.
+          Vous n&apos;avez pas encore de forfait actif.
         </div>
       ) : (
         <div className="space-y-4">

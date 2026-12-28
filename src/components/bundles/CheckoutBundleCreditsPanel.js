@@ -87,9 +87,9 @@ const BundleCreditChoiceRow = ({
   const subtitle = item.isBundleItem
     ? coveredName
       ? `Couvert par · ${coveredName} (0 $ base)`
-      : "Couvert par votre crédit bundle (0 $ base)"
+      : "Couvert par votre crédit forfait (0 $ base)"
     : matches.length > 1
-      ? "Choisissez quel bundle utiliser :"
+      ? "Choisissez quel forfait utiliser :"
       : `Éligible · ${chosen?.bundleName}`;
 
   return (
@@ -167,7 +167,7 @@ const CheckoutBundleCreditsPanel = ({
   const bundleNameById = Object.fromEntries(
     userBundles.map((ub) => [
       String(ub._id),
-      String(ub.bundleSnapshot?.name || "Bundle"),
+      String(ub.bundleSnapshot?.name || "Forfait"),
     ]),
   );
   const matchesByUid = {};
@@ -195,7 +195,7 @@ const CheckoutBundleCreditsPanel = ({
           <IoTicketSharp className="text-amber-600" size={20} />
           <div>
             <p className="text-sm font-bold text-slate-900">
-              Vos crédits Bundles ({remainingTotal} disponible
+              Vos crédits forfaits ({remainingTotal} disponible
               {remainingTotal > 1 ? "s" : ""})
             </p>
             <p className="text-xs text-slate-600">

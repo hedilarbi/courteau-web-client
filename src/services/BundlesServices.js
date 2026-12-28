@@ -38,7 +38,7 @@ export const getPublicBundles = async () => {
     const res = await axios.get(`${API_URL}/bundles`, { timeout: 15000 });
     return mapSuccess(res);
   } catch (error) {
-    return mapError(error, "Impossible de charger les bundles.");
+    return mapError(error, "Impossible de charger les forfaits.");
   }
 };
 
@@ -54,7 +54,7 @@ export const getMyBundleWallet = async () => {
     });
     return mapSuccess(res);
   } catch (error) {
-    return mapError(error, "Impossible de charger votre portefeuille bundle.");
+    return mapError(error, "Impossible de charger votre portefeuille forfaits.");
   }
 };
 
@@ -71,7 +71,7 @@ export const createBundlePurchaseIntent = async (bundleId) => {
       message: res?.data?.message || "",
     };
   } catch (error) {
-    return mapError(error, "Impossible d'initialiser le paiement du bundle.");
+    return mapError(error, "Impossible d'initialiser le paiement du forfait.");
   }
 };
 
@@ -101,5 +101,5 @@ export const confirmBundlePurchase = async (
       await sleep(RETRY_DELAYS_MS[Math.min(i, RETRY_DELAYS_MS.length - 1)]);
     }
   }
-  return mapError(lastError, "Erreur lors de la confirmation du bundle.");
+  return mapError(lastError, "Erreur lors de la confirmation du forfait.");
 };

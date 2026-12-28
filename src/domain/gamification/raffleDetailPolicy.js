@@ -211,7 +211,7 @@ const PRIZE_DETAIL_MAP = {
   discount_amount: (p) =>
     `-${Math.max(0, Number(p.discountValue || 0)).toFixed(2)} $ de rabais`,
   free_item: (p) => cleanString(p.freeItem?.name) || "Article gratuit au choix",
-  bundle: (p) => cleanString(p.bundle?.name) || "Carnet Bundle prépayé offert",
+  bundle: (p) => cleanString(p.bundle?.name) || "Forfait offert",
   loyalty_points: (p) =>
     `+${Math.max(0, Math.round(Number(p.bonusPoints || 0)))} points fidélité`,
   free_delivery: () => "Livraison offerte sur votre prochaine commande",

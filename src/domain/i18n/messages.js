@@ -100,7 +100,7 @@ const MESSAGES = /** @type {const} */ ({
     "cart.benefitChoice.modalSubtitle":
       "Un seul avantage au choix par commande : un article offert ou un rabais.",
     "cart.benefitChoice.modalAlwaysIncluded":
-      "L'article Club du mois, le cadeau d'anniversaire, vos récompenses en points et vos bundles s'ajoutent toujours.",
+      "L'article Club du mois, le cadeau d'anniversaire, vos récompenses en points et vos forfaits s'ajoutent toujours.",
     "cart.benefitChoice.newChoiceBanner": "Nouveau choix disponible : {label}",
     "cart.benefitChoice.sourcePersonalized": "Offre personnalisée",
     "cart.benefitChoice.sourceWheel": "Gain de roue",

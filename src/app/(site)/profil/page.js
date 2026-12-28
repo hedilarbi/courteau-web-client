@@ -143,7 +143,7 @@ const Page = () => {
             <IoTicketSharp />
           </div>
           <p className="text-sm font-bold text-black font-inter flex-1">
-            Mes Bundles
+            Mes Forfaits
           </p>
           <div className="text-[#9ca3af]">
             <IoChevronForwardOutline />

@@ -77,7 +77,7 @@ export const pickFirstUnseenWonRaffle = (wonRaffles, seenIds) => {
 
 const PRIZE_FALLBACK_FORMATTERS = {
   free_item: (prize) => prize?.freeItem?.name || "Article offert",
-  bundle: (prize) => prize?.bundle?.name || "Carnet Bundle offert",
+  bundle: (prize) => prize?.bundle?.name || "Forfait offert",
   discount_percent: (prize) =>
     `-${Number(prize?.discountValue) || 0} % de rabais`,
   discount_amount: (prize) =>
@@ -151,7 +151,7 @@ const CONCRETE_PRIZE_BUILDERS = {
     const name = stripTaxMention(
       typeof prize.bundle?.name === "string" ? prize.bundle.name : "",
     );
-    return name ? `Carnet offert : ${name}` : "Carnet Bundle offert";
+    return name ? `Forfait offert : ${name}` : "Forfait offert";
   },
   discount_percent: (prize) =>
     `-${Number(prize.discountValue) || 0} % de rabais sur votre commande`,

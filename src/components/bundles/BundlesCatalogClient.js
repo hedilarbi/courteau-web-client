@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { IoTicketSharp } from "react-icons/io5";
+import { IoInformationCircleOutline, IoTicketSharp } from "react-icons/io5";
 import Spinner from "@/components/spinner/Spinner";
 import { useUser } from "@/context/UserContext";
 import { getPublicBundles } from "@/services/BundlesServices";
@@ -54,7 +54,7 @@ const BundlesCatalogClient = () => {
         onClose={() => setSelectedBundle(null)}
         onPurchased={() => {
           setSelectedBundle(null);
-          toast.success("Bundle ajouté à votre portefeuille !");
+          toast.success("Forfait ajouté à votre portefeuille !");
           router.push("/profil/mes-bundles");
         }}
       />
@@ -62,13 +62,13 @@ const BundlesCatalogClient = () => {
       <div className="flex flex-col gap-3 rounded-2xl bg-black p-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-pr/20 px-3 py-1 text-xs font-bold text-pr">
-            <IoTicketSharp size={14} /> Carnets prépayés
+            <IoTicketSharp size={14} /> Forfaits
           </span>
           <h1 className="mt-2 font-bebas-neue text-4xl tracking-wide text-white">
-            Nos Bundles &amp; Carnets Prépayés
+            Nos Forfaits
           </h1>
           <p className="text-sm text-gray-300">
-            Achetez votre carnet une fois, utilisez vos crédits article par
+            Achetez votre forfait une fois, utilisez vos crédits article par
             article dans vos prochaines commandes.
           </p>
         </div>
@@ -77,14 +77,35 @@ const BundlesCatalogClient = () => {
             href="/profil/mes-bundles"
             className="shrink-0 rounded-xl bg-pr px-4 py-2.5 text-center text-sm font-extrabold text-black hover:brightness-95"
           >
-            Voir mes bundles
+            Voir mes forfaits
           </Link>
         )}
       </div>
 
+      <div
+        data-testid="bundles-explainer-card"
+        className="flex items-start gap-3 rounded-2xl border border-[#E8DEC8] bg-[#FBF7EE] p-4"
+      >
+        <IoInformationCircleOutline
+          size={20}
+          className="mt-0.5 shrink-0 text-[#9A6B00]"
+          aria-hidden="true"
+        />
+        <div>
+          <p className="text-sm font-bold text-[#1A1714]">
+            C&apos;est quoi un forfait ?
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-[#6E6659]">
+            Achetez plusieurs articles à l&apos;avance à prix réduit. Vos
+            crédits restent dans votre compte et s&apos;utilisent en un clic au
+            panier quand vous commandez.
+          </p>
+        </div>
+      </div>
+
       {bundles.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
-          Aucun bundle disponible pour le moment.
+          Aucun forfait disponible pour le moment.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

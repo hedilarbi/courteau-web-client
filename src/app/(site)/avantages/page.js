@@ -4,7 +4,7 @@ import AdvantagesHubClient from "@/components/advantages/AdvantagesHubClient";
 export const metadata = {
   title: "Mes Avantages | Casse-Croûte Courteau",
   description:
-    "Retrouvez vos points fidélité, offres personnalisées, tirages au sort, roues de la fortune et carnets bundles.",
+    "Retrouvez vos points fidélité, offres personnalisées, tirages au sort, roues de la fortune et forfaits.",
 };
 
 export default function AvantagesPage() {
